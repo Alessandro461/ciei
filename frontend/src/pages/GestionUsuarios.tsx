@@ -66,47 +66,51 @@ export default function GestionUsuarios() {
   };
 
   return (
-    <div className="min-h-screen bg-slate-100 font-sans flex flex-col overflow-x-hidden relative">
-      <nav className="bg-slate-900 text-white shadow-md p-4 border-b-4 border-emerald-500">
-        <div className="max-w-7xl mx-auto flex flex-col sm:flex-row sm:items-center gap-3">
-          <button onClick={() => navigate('/comite')} className="bg-white/10 hover:bg-white/20 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold shrink-0 self-start sm:self-auto">
+    <div className="min-h-screen bg-zinc-50 font-sans flex flex-col overflow-x-hidden relative">
+      {/* Navbar */}
+      <nav className="bg-white/90 backdrop-blur-md border-b border-zinc-200 sticky top-0 z-50">
+        <div className="max-w-7xl mx-auto px-4 py-3 flex flex-col sm:flex-row sm:items-center gap-3">
+          <button
+            onClick={() => navigate('/comite')}
+            className="border border-zinc-200 text-zinc-600 hover:bg-zinc-50 hover:border-zinc-300 text-sm font-medium px-4 py-2 rounded-lg transition-colors shrink-0 self-start sm:self-auto"
+          >
             ← Volver al Panel
           </button>
-          <span className="font-bold text-base sm:text-lg">Directorio de Usuarios y Roles</span>
+          <span className="font-semibold text-base text-zinc-900">Directorio de Usuarios y Roles</span>
         </div>
       </nav>
 
       <main className="max-w-7xl mx-auto px-4 py-8 w-full flex-1 flex flex-col md:flex-row gap-6">
-        
+
         {/* TABLA DE USUARIOS */}
-        <div className="flex-1 bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
-          <div className="p-4 sm:p-6 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-slate-50">
-            <h2 className="text-lg sm:text-xl font-extrabold text-slate-800">Personal Registrado</h2>
-            <button 
+        <div className="flex-1 bg-white rounded-xl border border-zinc-200 overflow-hidden">
+          <div className="p-4 sm:p-6 border-b border-zinc-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white">
+            <h2 className="text-lg sm:text-xl font-semibold text-zinc-900">Personal Registrado</h2>
+            <button
               onClick={() => setMostrarForm(!mostrarForm)}
-              className="bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2 rounded-lg font-bold text-xs sm:text-sm shadow-md transition-colors self-start sm:self-auto"
+              className="bg-zinc-900 hover:bg-zinc-800 text-white font-medium text-sm px-4 py-2 rounded-lg transition-colors self-start sm:self-auto"
             >
               {mostrarForm ? 'Cerrar Formulario' : '+ Nuevo Usuario'}
             </button>
           </div>
           <div className="overflow-x-auto">
-            <table className="min-w-full divide-y divide-slate-200">
-              <thead className="bg-white">
+            <table className="min-w-full divide-y divide-zinc-100">
+              <thead className="bg-zinc-50">
                 <tr>
-                  <th className="px-6 py-3 text-left text-xs font-bold text-slate-500 uppercase">DNI</th>
-                  <th className="px-6 py-3 text-left text-xs font-bold text-slate-500 uppercase">Nombre Completo</th>
-                  <th className="px-6 py-3 text-left text-xs font-bold text-slate-500 uppercase">Correo</th>
-                  <th className="px-6 py-3 text-left text-xs font-bold text-slate-500 uppercase">Rol</th>
+                  <th className="px-6 py-3 text-left text-[11px] font-semibold text-zinc-400 uppercase tracking-wider">DNI</th>
+                  <th className="px-6 py-3 text-left text-[11px] font-semibold text-zinc-400 uppercase tracking-wider">Nombre Completo</th>
+                  <th className="px-6 py-3 text-left text-[11px] font-semibold text-zinc-400 uppercase tracking-wider">Correo</th>
+                  <th className="px-6 py-3 text-left text-[11px] font-semibold text-zinc-400 uppercase tracking-wider">Rol</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100">
+              <tbody className="divide-y divide-zinc-100">
                 {usuarios.map(u => (
-                  <tr key={u.id} className="hover:bg-slate-50">
-                    <td className="px-6 py-4 text-sm font-medium text-slate-700">{u.dni}</td>
-                    <td className="px-6 py-4 text-sm font-bold text-slate-900">{u.nombres} {u.apellidos}</td>
-                    <td className="px-6 py-4 text-sm text-slate-500">{u.correo_institucional}</td>
+                  <tr key={u.id} className="hover:bg-zinc-50 transition-colors">
+                    <td className="px-6 py-4 text-sm font-medium text-zinc-700">{u.dni}</td>
+                    <td className="px-6 py-4 text-sm font-medium text-zinc-900">{u.nombres} {u.apellidos}</td>
+                    <td className="px-6 py-4 text-sm text-zinc-500">{u.correo_institucional}</td>
                     <td className="px-6 py-4">
-                      <span className="px-2.5 py-1 rounded-md text-xs font-bold bg-blue-100 text-blue-800 uppercase border border-blue-200">
+                      <span className="text-xs font-medium px-2.5 py-0.5 rounded-full bg-blue-50 text-blue-700 border border-blue-200">
                         {u.rol}
                       </span>
                     </td>
@@ -119,34 +123,72 @@ export default function GestionUsuarios() {
 
         {/* FORMULARIO LATERAL (Se muestra si mostrarForm es true) */}
         {mostrarForm && (
-          <div className="w-full md:w-96 bg-white rounded-2xl shadow-lg border-2 border-emerald-500 p-6 h-fit">
-            <h3 className="text-lg font-extrabold text-slate-800 mb-4">Crear Credenciales</h3>
+          <div className="w-full md:w-96 bg-white rounded-xl border border-zinc-200 p-6 h-fit">
+            <h3 className="text-base font-semibold text-zinc-900 mb-4">Crear Credenciales</h3>
             <form onSubmit={crearUsuario} className="space-y-4">
               <div>
-                <label className="block text-xs font-bold text-slate-700 mb-1">DNI</label>
-                <input required name="dni" value={formData.dni} onChange={handleChange} className="w-full px-3 py-2 border rounded-lg bg-slate-50" />
+                <label className="text-xs font-medium text-zinc-500 mb-1.5 block">DNI</label>
+                <input
+                  required
+                  name="dni"
+                  value={formData.dni}
+                  onChange={handleChange}
+                  className="border border-zinc-200 rounded-lg px-3 py-2.5 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-zinc-900/10 focus:border-zinc-400 transition-all w-full"
+                />
               </div>
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs font-bold text-slate-700 mb-1">Nombres</label>
-                  <input required name="nombres" value={formData.nombres} onChange={handleChange} className="w-full px-3 py-2 border rounded-lg bg-slate-50" />
+                  <label className="text-xs font-medium text-zinc-500 mb-1.5 block">Nombres</label>
+                  <input
+                    required
+                    name="nombres"
+                    value={formData.nombres}
+                    onChange={handleChange}
+                    className="border border-zinc-200 rounded-lg px-3 py-2.5 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-zinc-900/10 focus:border-zinc-400 transition-all w-full"
+                  />
                 </div>
                 <div>
-                  <label className="block text-xs font-bold text-slate-700 mb-1">Apellidos</label>
-                  <input required name="apellidos" value={formData.apellidos} onChange={handleChange} className="w-full px-3 py-2 border rounded-lg bg-slate-50" />
+                  <label className="text-xs font-medium text-zinc-500 mb-1.5 block">Apellidos</label>
+                  <input
+                    required
+                    name="apellidos"
+                    value={formData.apellidos}
+                    onChange={handleChange}
+                    className="border border-zinc-200 rounded-lg px-3 py-2.5 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-zinc-900/10 focus:border-zinc-400 transition-all w-full"
+                  />
                 </div>
               </div>
               <div>
-                <label className="block text-xs font-bold text-slate-700 mb-1">Correo Institucional</label>
-                <input required type="email" name="correo_institucional" value={formData.correo_institucional} onChange={handleChange} className="w-full px-3 py-2 border rounded-lg bg-slate-50" />
+                <label className="text-xs font-medium text-zinc-500 mb-1.5 block">Correo Institucional</label>
+                <input
+                  required
+                  type="email"
+                  name="correo_institucional"
+                  value={formData.correo_institucional}
+                  onChange={handleChange}
+                  className="border border-zinc-200 rounded-lg px-3 py-2.5 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-zinc-900/10 focus:border-zinc-400 transition-all w-full"
+                />
               </div>
               <div>
-                <label className="block text-xs font-bold text-slate-700 mb-1">Contraseña Temporal</label>
-                <input required type="password" name="password" value={formData.password} onChange={handleChange} className="w-full px-3 py-2 border rounded-lg bg-slate-50" />
+                <label className="text-xs font-medium text-zinc-500 mb-1.5 block">Contraseña Temporal</label>
+                <input
+                  required
+                  type="password"
+                  name="password"
+                  value={formData.password}
+                  onChange={handleChange}
+                  className="border border-zinc-200 rounded-lg px-3 py-2.5 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-zinc-900/10 focus:border-zinc-400 transition-all w-full"
+                />
               </div>
               <div>
-                <label className="block text-xs font-bold text-slate-700 mb-1">Asignar Rol</label>
-                <select required name="rol" value={formData.rol} onChange={handleChange} className="w-full px-3 py-2 border rounded-lg bg-slate-50 font-bold text-slate-700">
+                <label className="text-xs font-medium text-zinc-500 mb-1.5 block">Asignar Rol</label>
+                <select
+                  required
+                  name="rol"
+                  value={formData.rol}
+                  onChange={handleChange}
+                  className="border border-zinc-200 rounded-lg px-3 py-2.5 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-zinc-900/10 focus:border-zinc-400 transition-all w-full text-zinc-700"
+                >
                   <option value="investigador">Investigador</option>
                   <option value="revisor">Miembro CIEI (Revisor)</option>
                   <option value="secretario">Secretario CIEI</option>
@@ -154,7 +196,11 @@ export default function GestionUsuarios() {
                   <option value="admin">Administrador</option>
                 </select>
               </div>
-              <button disabled={cargando} type="submit" className="w-full bg-slate-900 hover:bg-slate-800 text-white font-bold py-3 rounded-lg mt-4 transition-colors shadow-md">
+              <button
+                disabled={cargando}
+                type="submit"
+                className="w-full bg-zinc-900 hover:bg-zinc-800 text-white font-medium text-sm py-2.5 rounded-lg mt-4 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+              >
                 {cargando ? 'Registrando...' : 'Registrar Cuenta'}
               </button>
             </form>

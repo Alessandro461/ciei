@@ -56,14 +56,14 @@ export default function Dashboard() {
   // MAGIA KODIAK: Calculadora de Progreso Visual
   const obtenerProgreso = (estado: string) => {
     switch (estado.toLowerCase()) {
-      case 'borrador': return { p: 20, bg: 'bg-slate-400', txt: 'text-slate-600', label: 'Fase 1: Borrador' };
-      case 'enviado': return { p: 40, bg: 'bg-blue-500', txt: 'text-blue-700', label: 'Fase 2: Enviado a Comité' };
-      case 'en_revision': return { p: 60, bg: 'bg-purple-500', txt: 'text-purple-700', label: 'Fase 3: Evaluación Técnica' };
-      case 'observado': return { p: 60, bg: 'bg-orange-500', txt: 'text-orange-700', label: 'Detenido: Requiere Corrección' };
-      case 'subsanado': return { p: 80, bg: 'bg-teal-500', txt: 'text-teal-700', label: 'Fase 4: Subsanación en revisión' };
-      case 'aprobado': return { p: 100, bg: 'bg-emerald-500', txt: 'text-emerald-700', label: 'Fase 5: Aprobación Final' };
-      case 'rechazado': return { p: 100, bg: 'bg-red-500', txt: 'text-red-700', label: 'Proyecto Rechazado' };
-      default: return { p: 0, bg: 'bg-slate-200', txt: 'text-slate-500', label: 'Desconocido' };
+      case 'borrador': return { p: 20, bg: 'bg-zinc-400', txt: 'text-zinc-500', label: 'Fase 1: Borrador' };
+      case 'enviado': return { p: 40, bg: 'bg-blue-400', txt: 'text-blue-600', label: 'Fase 2: Enviado a Comité' };
+      case 'en_revision': return { p: 60, bg: 'bg-violet-400', txt: 'text-violet-600', label: 'Fase 3: Evaluación Técnica' };
+      case 'observado': return { p: 60, bg: 'bg-amber-400', txt: 'text-amber-600', label: 'Detenido: Requiere Corrección' };
+      case 'subsanado': return { p: 80, bg: 'bg-teal-400', txt: 'text-teal-600', label: 'Fase 4: Subsanación en revisión' };
+      case 'aprobado': return { p: 100, bg: 'bg-green-400', txt: 'text-green-600', label: 'Fase 5: Aprobación Final' };
+      case 'rechazado': return { p: 100, bg: 'bg-red-400', txt: 'text-red-600', label: 'Proyecto Rechazado' };
+      default: return { p: 0, bg: 'bg-zinc-200', txt: 'text-zinc-400', label: 'Desconocido' };
     }
   };
 
@@ -85,111 +85,112 @@ export default function Dashboard() {
   };
 
   return (
-    <div className="min-h-screen bg-[#F8FAFC] font-sans flex flex-col overflow-x-hidden">
-      {/* NAVEGACIÓN SUPERIOR PREMIUM */}
-      <nav className="bg-gradient-to-r from-[#0B132B] to-[#121E3A] text-white shadow-xl z-10 relative border-b border-[#1E293B]">
+    <div className="min-h-screen bg-zinc-50 font-sans flex flex-col overflow-x-hidden">
+
+      {/* NAVEGACIÓN SUPERIOR */}
+      <nav className="bg-white/90 backdrop-blur-md border-b border-zinc-200 sticky top-0 z-50">
         <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 h-14 sm:h-16 flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            <div className="w-7 h-7 sm:w-8 sm:h-8 bg-[#D4AF37] rounded-lg flex items-center justify-center font-black text-[#0B132B] shadow-md shadow-[#D4AF37]/15 text-sm sm:text-base">U</div>
-            <span className="font-extrabold tracking-tight text-xs sm:text-sm">CIEI <span className="font-normal text-slate-400 hidden sm:inline">| Panel Investigador</span></span>
+          <div className="flex items-center gap-2.5">
+            <div className="w-7 h-7 sm:w-8 sm:h-8 bg-zinc-900 rounded-lg flex items-center justify-center text-white font-semibold text-sm">U</div>
+            <span className="font-semibold text-zinc-900 text-sm">CIEI <span className="font-normal text-zinc-400 hidden sm:inline">| Panel Investigador</span></span>
           </div>
 
-          <div className="flex items-center gap-2 sm:gap-4">
-            <span className="text-xs font-bold text-slate-400 hidden sm:block border-r border-[#1E293B] pr-4">
-              Usuario: <span className="font-extrabold text-white">{usuario?.nombres} {usuario?.apellidos}</span>
+          <div className="flex items-center gap-2 sm:gap-3">
+            <span className="text-xs text-zinc-500 hidden sm:block border-r border-zinc-200 pr-3">
+              <span className="font-medium text-zinc-900">{usuario?.nombres} {usuario?.apellidos}</span>
             </span>
-            
-            <button 
-              onClick={() => navigate('/perfil')} 
-              className="bg-white/10 hover:bg-white/20 border border-slate-700/60 text-white text-xs font-bold py-2 px-4 rounded-xl transition-all hover:scale-95 active:scale-90 flex items-center gap-1.5 cursor-pointer"
+
+            <button
+              onClick={() => navigate('/perfil')}
+              className="border border-zinc-200 text-zinc-600 hover:bg-zinc-50 hover:border-zinc-300 text-sm font-medium px-4 py-2 rounded-lg transition-colors flex items-center gap-1.5 cursor-pointer"
             >
-              <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>
-              <span>Mi Perfil</span>
+              <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>
+              <span className="hidden sm:inline">Mi Perfil</span>
             </button>
 
-            <button 
-              onClick={cerrarSesion} 
-              className="bg-transparent hover:bg-red-500/10 text-slate-400 hover:text-red-400 text-xs font-bold py-2 px-2.5 rounded-xl transition-all cursor-pointer border border-transparent hover:border-red-500/20"
+            <button
+              onClick={cerrarSesion}
+              className="border border-zinc-200 text-zinc-500 hover:bg-red-50 hover:border-red-200 hover:text-red-600 text-sm font-medium px-3 py-2 rounded-lg transition-colors cursor-pointer"
               title="Cerrar Sesión"
             >
-              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
+              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
             </button>
           </div>
         </div>
       </nav>
 
       <main className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-6 sm:py-10 flex-1 w-full space-y-6 sm:space-y-8">
-        
+
         {/* ENCABEZADO */}
-        <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 border-b border-slate-200/60 pb-6">
+        <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 border-b border-zinc-200 pb-6">
           <div>
-            <h1 className="text-xl sm:text-2xl font-black text-[#0B132B] tracking-tight">Bandeja de Expedientes</h1>
-            <p className="text-xs text-slate-500 mt-1 font-medium">Gestione y envíe sus protocolos científicos para revisión bioética.</p>
+            <h1 className="text-2xl font-semibold text-zinc-900 tracking-tight">Bandeja de Expedientes</h1>
+            <p className="text-sm text-zinc-500 mt-1">Gestione y envíe sus protocolos científicos para revisión bioética.</p>
           </div>
-          
-          <button 
-            onClick={() => setIsModalOpen(true)} 
-            className="bg-slate-900 hover:bg-[#1C2541] text-white font-extrabold py-3 px-5 rounded-xl shadow-lg transition-all hover:scale-[1.01] active:scale-[0.99] flex items-center gap-2 text-xs cursor-pointer border border-slate-800"
+
+          <button
+            onClick={() => setIsModalOpen(true)}
+            className="bg-zinc-900 hover:bg-zinc-800 text-white text-sm font-medium py-2 px-4 rounded-lg transition-colors flex items-center gap-2 cursor-pointer"
           >
-            <svg className="w-4 h-4 text-[#D4AF37]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="3" d="M12 4v16m8-8H4"/></svg>
+            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 4v16m8-8H4"/></svg>
             Nuevo Expediente
           </button>
         </div>
 
-        {/* TARJETAS KPI REDISEÑADAS (Premium) */}
+        {/* TARJETAS KPI */}
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-5">
           {/* Total */}
-          <div className="bg-white p-3 sm:p-5 rounded-xl sm:rounded-2xl border border-slate-200/65 shadow-sm flex items-center gap-3 sm:gap-4">
-            <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-lg sm:rounded-xl bg-slate-100 flex items-center justify-center text-slate-500 shrink-0">
-              <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+          <div className="bg-white border border-zinc-100 rounded-xl p-5 flex items-center gap-3 sm:gap-4">
+            <div className="w-9 h-9 rounded-lg bg-zinc-50 border border-zinc-100 flex items-center justify-center text-zinc-400 shrink-0">
+              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
             </div>
             <div>
-              <span className="text-[10px] font-black uppercase text-slate-400 tracking-wider block">Total de Trámites</span>
-              <span className="text-2xl font-black text-slate-800">{kpis.total}</span>
+              <span className="text-xs font-medium uppercase text-zinc-400 tracking-wide block mt-0.5">Total de Trámites</span>
+              <span className="text-3xl font-semibold text-zinc-900">{kpis.total}</span>
             </div>
           </div>
           {/* Aprobados */}
-          <div className="bg-white p-3 sm:p-5 rounded-xl sm:rounded-2xl border border-emerald-100 shadow-sm flex items-center gap-3 sm:gap-4">
-            <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-lg sm:rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0 border border-emerald-100/50">
-              <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+          <div className="bg-white border border-zinc-100 rounded-xl p-5 flex items-center gap-3 sm:gap-4">
+            <div className="w-9 h-9 rounded-lg bg-zinc-50 border border-zinc-100 flex items-center justify-center text-zinc-400 shrink-0">
+              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
             </div>
             <div>
-              <span className="text-[10px] font-black uppercase text-emerald-600/80 tracking-wider block">Proyectos Certificados</span>
-              <span className="text-2xl font-black text-emerald-700">{kpis.aprobados}</span>
+              <span className="text-xs font-medium uppercase text-zinc-400 tracking-wide block mt-0.5">Certificados</span>
+              <span className="text-3xl font-semibold text-zinc-900">{kpis.aprobados}</span>
             </div>
           </div>
           {/* Observados */}
-          <div className="bg-white p-3 sm:p-5 rounded-xl sm:rounded-2xl border border-amber-100 shadow-sm flex items-center gap-3 sm:gap-4">
-            <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-lg sm:rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center shrink-0 border border-amber-100/50">
-              <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
+          <div className="bg-white border border-zinc-100 rounded-xl p-5 flex items-center gap-3 sm:gap-4">
+            <div className="w-9 h-9 rounded-lg bg-zinc-50 border border-zinc-100 flex items-center justify-center text-zinc-400 shrink-0">
+              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
             </div>
             <div>
-              <span className="text-[10px] font-black uppercase text-amber-600/80 tracking-wider block">Requieren Subsanación</span>
-              <span className="text-2xl font-black text-amber-700">{kpis.observados}</span>
+              <span className="text-xs font-medium uppercase text-zinc-400 tracking-wide block mt-0.5">Con Observación</span>
+              <span className="text-3xl font-semibold text-zinc-900">{kpis.observados}</span>
             </div>
           </div>
           {/* En revisión */}
-          <div className="bg-white p-3 sm:p-5 rounded-xl sm:rounded-2xl border border-indigo-100 shadow-sm flex items-center gap-3 sm:gap-4">
-            <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-lg sm:rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center shrink-0 border border-indigo-100/50">
-              <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+          <div className="bg-white border border-zinc-100 rounded-xl p-5 flex items-center gap-3 sm:gap-4">
+            <div className="w-9 h-9 rounded-lg bg-zinc-50 border border-zinc-100 flex items-center justify-center text-zinc-400 shrink-0">
+              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
             </div>
             <div>
-              <span className="text-[10px] font-black uppercase text-indigo-600/80 tracking-wider block">En Evaluación Técnica</span>
-              <span className="text-2xl font-black text-indigo-700">{kpis.enRevision}</span>
+              <span className="text-xs font-medium uppercase text-zinc-400 tracking-wide block mt-0.5">En Evaluación</span>
+              <span className="text-3xl font-semibold text-zinc-900">{kpis.enRevision}</span>
             </div>
           </div>
         </div>
 
-        {/* EXPEDIENTES REDISEÑADOS COMO TARJETAS MODERNAS */}
-        <div className="space-y-4">
+        {/* LISTA DE EXPEDIENTES */}
+        <div className="space-y-3">
           {solicitudes.length === 0 ? (
-            <div className="bg-white rounded-3xl p-16 text-center border border-slate-200/70 shadow-sm">
-              <div className="flex flex-col items-center justify-center text-slate-400">
-                <div className="w-16 h-16 rounded-2xl bg-slate-50 flex items-center justify-center mb-4 border border-slate-100">
-                  <svg className="w-8 h-8 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.5" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+            <div className="bg-white rounded-xl p-16 text-center border border-zinc-200">
+              <div className="flex flex-col items-center justify-center text-zinc-400">
+                <div className="w-14 h-14 rounded-xl bg-zinc-50 border border-zinc-100 flex items-center justify-center mb-4">
+                  <svg className="w-7 h-7 text-zinc-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.5" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
                 </div>
-                <p className="text-sm font-black text-slate-700">Sin Expedientes Registrados</p>
-                <p className="text-xs text-slate-500 mt-1 font-medium">Comience creando su primer protocolo de investigación.</p>
+                <p className="text-sm font-semibold text-zinc-700">Sin Expedientes Registrados</p>
+                <p className="text-xs text-zinc-400 mt-1">Comience creando su primer protocolo de investigación.</p>
               </div>
             </div>
           ) : (
@@ -199,65 +200,65 @@ export default function Dashboard() {
               const esAprobado = sol.estado_actual === 'aprobado';
 
               return (
-                <div 
-                  key={sol.id} 
-                  className="bg-white p-4 sm:p-6 rounded-xl sm:rounded-2xl border border-slate-250/70 hover:border-slate-300 hover:shadow-md transition-all duration-300 flex flex-col gap-4 sm:gap-6"
+                <div
+                  key={sol.id}
+                  className="bg-white p-4 sm:p-5 rounded-xl border border-zinc-200 hover:shadow-sm hover:border-zinc-300 transition-all duration-200 flex flex-col gap-4 sm:gap-5"
                 >
-                  <div className="flex-1 space-y-3.5 min-w-0">
-                    <div className="flex items-center gap-3">
-                      <span className="text-xs font-black text-slate-700 bg-slate-100 px-3 py-1 rounded-lg border border-slate-200/60 shadow-sm">
+                  <div className="flex-1 space-y-3 min-w-0">
+                    <div className="flex items-center gap-2 flex-wrap">
+                      <span className="text-xs font-medium text-zinc-700 bg-zinc-100 px-2.5 py-0.5 rounded-full border border-zinc-200">
                         #{sol.numero_expediente || sol.id}
                       </span>
-                      <span className="text-[10px] font-black text-slate-500 uppercase tracking-wider bg-slate-100 border border-slate-200/50 px-2 py-0.5 rounded">
+                      <span className="text-xs font-medium text-zinc-500 bg-zinc-50 border border-zinc-200 px-2.5 py-0.5 rounded-full">
                         {sol.tipo_investigacion ? sol.tipo_investigacion.replace('_', ' ') : 'No especificado'}
                       </span>
                     </div>
 
                     <div>
-                      <h4 className="font-bold text-slate-800 text-base leading-snug line-clamp-2" title={sol.titulo_proyecto}>
+                      <h4 className="font-semibold text-zinc-900 text-base leading-snug line-clamp-2" title={sol.titulo_proyecto}>
                         {sol.titulo_proyecto || 'Sin título'}
                       </h4>
                     </div>
 
                     {esObservado && sol.comentarios_comite && (
-                      <div className="bg-amber-50/50 border border-amber-200/75 p-4 rounded-xl text-xs text-amber-800 shadow-sm flex items-start gap-2.5">
-                        <span className="text-amber-500 text-sm leading-none shrink-0 mt-0.5">⚠️</span>
+                      <div className="bg-amber-50 border border-amber-200 p-3.5 rounded-lg text-xs text-amber-800 flex items-start gap-2.5">
+                        <svg className="w-4 h-4 text-amber-500 shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
                         <div>
-                          <strong className="block mb-0.5 uppercase tracking-wide text-[9px] font-black text-amber-900">Observaciones del Comité:</strong>
-                          <span className="font-medium leading-relaxed">{sol.comentarios_comite}</span>
+                          <strong className="block mb-0.5 text-xs font-semibold text-amber-700">Observaciones del Comité:</strong>
+                          <span className="leading-relaxed text-amber-800">{sol.comentarios_comite}</span>
                         </div>
                       </div>
                     )}
                   </div>
 
                   {/* PROGRESO Y ACCIONES */}
-                  <div className="flex flex-col sm:flex-row md:flex-col lg:flex-row items-stretch sm:items-center md:items-stretch lg:items-center gap-6 shrink-0 md:w-80">
+                  <div className="flex flex-col sm:flex-row md:flex-col lg:flex-row items-stretch sm:items-center md:items-stretch lg:items-center gap-4 shrink-0 md:w-80">
                     <div className="flex-1 space-y-1.5 min-w-[150px]">
-                      <div className="flex justify-between text-[10px] font-extrabold uppercase tracking-wider">
-                        <span className={progreso.txt}>{progreso.label}</span>
-                        <span className="text-slate-400 font-bold">{progreso.p}%</span>
+                      <div className="flex justify-between text-xs">
+                        <span className={`font-medium ${progreso.txt}`}>{progreso.label}</span>
+                        <span className="text-zinc-400">{progreso.p}%</span>
                       </div>
-                      <div className="h-2 w-full bg-slate-100 rounded-full overflow-hidden border border-slate-200/40">
-                        <div className={`h-full ${progreso.bg} transition-all duration-1000 ease-out`} style={{ width: `${progreso.p}%` }}></div>
+                      <div className="h-1.5 w-full bg-zinc-100 rounded-full overflow-hidden">
+                        <div className={`h-full ${progreso.bg} transition-all duration-700 ease-out rounded-full`} style={{ width: `${progreso.p}%` }}></div>
                       </div>
                     </div>
 
                     <div className="shrink-0 text-right">
-                      <button 
-                        onClick={() => navigate(`/expediente/${sol.id}`)} 
-                        className={`w-full sm:w-auto px-5 py-3 rounded-xl transition-all inline-flex items-center justify-center gap-2 font-black text-xs uppercase tracking-wider shadow-sm active:scale-95 cursor-pointer border ${
-                          esObservado 
-                            ? 'bg-amber-500 hover:bg-amber-600 text-white border-amber-600 shadow-amber-500/10' 
+                      <button
+                        onClick={() => navigate(`/expediente/${sol.id}`)}
+                        className={`w-full sm:w-auto px-4 py-2 rounded-lg transition-colors inline-flex items-center justify-center gap-2 font-medium text-sm cursor-pointer ${
+                          esObservado
+                            ? 'bg-amber-50 border border-amber-200 text-amber-700 hover:bg-amber-100 hover:border-amber-300'
                             : esAprobado
-                            ? 'bg-[#0B132B] hover:bg-[#1C2541] text-white border-[#0B132B] hover:border-[#1C2541] shadow-slate-900/10'
-                            : 'bg-slate-900 hover:bg-slate-800 text-white border-slate-950'
+                            ? 'bg-green-50 border border-green-200 text-green-700 hover:bg-green-100 hover:border-green-300'
+                            : 'bg-zinc-900 hover:bg-zinc-800 text-white border border-zinc-900'
                         }`}
                       >
                         <span>{obtenerTextoBoton(sol.estado_actual)}</span>
                         {esAprobado ? (
-                          <svg className="w-3.5 h-3.5 text-[#D4AF37]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+                          <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
                         ) : (
-                          <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M9 5l7 7-7 7"/></svg>
+                          <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 5l7 7-7 7"/></svg>
                         )}
                       </button>
                     </div>
