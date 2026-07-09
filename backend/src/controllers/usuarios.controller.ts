@@ -301,3 +301,81 @@ export const subirFirmaUsuario = async (req: AuthRequest, res: Response): Promis
         res.status(500).json({ error: 'Error interno del servidor al subir la firma.' });
     }
 };
+
+// ==========================================
+// 10. CENTRO DE NOTIFICACIONES IN-APP
+// ==========================================
+
+// Helper para crear notificaciones internas desde otros controladores
+export const crearNotificacionInterna = async (
+    usuarioId: number,
+    titulo: string,
+    mensaje: string,
+    tipo: string = 'info',
+    enlace?: string
+): Promise<void> => {
+    try {
+        await pool.query(
+            `INSERT INTO notificaciones (usuario_id, titulo, mensaje, tipo, enlace)
+             VALUES ($1, $2, $3, $4, $5)`,
+            [usuarioId, titulo, mensaje, tipo, enlace || null]
+        );
+    } catch (err) {
+        console.error('[NOTIFICACIONES] Error al registrar notificación interna:', err);
+    }
+};
+
+// Obtener todas las notificaciones del usuario autenticado
+export const obtenerNotificaciones = async (req: AuthRequest, res: Response): Promise<void> => {
+    try {
+        const usuarioId = req.usuario.id;
+        const result = await pool.query(
+            `SELECT * FROM notificaciones 
+             WHERE usuario_id = $1 
+             ORDER BY created_at DESC LIMIT 30`,
+            [usuarioId]
+        );
+        res.json({ notificaciones: result.rows });
+    } catch (error) {
+        console.error('[NOTIFICACIONES] Error al obtener notificaciones:', error);
+        res.status(500).json({ error: 'Error interno al obtener notificaciones.' });
+    }
+};
+
+// Marcar notificación individual como leída
+export const marcarComoLeida = async (req: AuthRequest, res: Response): Promise<void> => {
+    try {
+        const { id } = req.params;
+        const usuarioId = req.usuario.id;
+
+        const result = await pool.query(
+            "UPDATE notificaciones SET leido = true WHERE id = $1 AND usuario_id = $2 RETURNING *",
+            [id, usuarioId]
+        );
+
+        if (result.rowCount === 0) {
+            res.status(404).json({ error: 'Notificación no encontrada o no pertenece al usuario.' });
+            return;
+        }
+
+        res.json({ message: 'Notificación marcada como leída.', notificacion: result.rows[0] });
+    } catch (error) {
+        console.error('[NOTIFICACIONES] Error al marcar como leída:', error);
+        res.status(500).json({ error: 'Error interno al actualizar notificación.' });
+    }
+};
+
+// Marcar todas las notificaciones de un usuario como leídas
+export const marcarTodasComoLeidas = async (req: AuthRequest, res: Response): Promise<void> => {
+    try {
+        const usuarioId = req.usuario.id;
+        await pool.query(
+            "UPDATE notificaciones SET leido = true WHERE usuario_id = $1 AND leido = false",
+            [usuarioId]
+        );
+        res.json({ message: 'Todas las notificaciones marcadas como leídas.' });
+    } catch (error) {
+        console.error('[NOTIFICACIONES] Error al marcar todas como leídas:', error);
+        res.status(500).json({ error: 'Error interno al actualizar notificaciones.' });
+    }
+};

@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import axios from 'axios';
 import { useNavigate } from 'react-router-dom';
 import NuevoExpedienteModal from '../components/NuevoExpedienteModal';
+import NotificacionesMenu from '../components/NotificacionesMenu';
 
 const API_URL = import.meta.env.VITE_API_URL || (import.meta.env.DEV ? 'http://localhost:3000' : window.location.origin);
 
@@ -113,6 +114,8 @@ export default function Dashboard() {
             <span className="text-xs text-zinc-500 hidden sm:block border-r border-zinc-200 pr-3">
               <span className="font-medium text-zinc-900">{usuario?.nombres} {usuario?.apellidos}</span>
             </span>
+
+            <NotificacionesMenu />
 
             <button
               onClick={() => navigate('/perfil')}

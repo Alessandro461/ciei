@@ -267,6 +267,21 @@ async function runAllMigrations() {
       );
     `);
 
+    // 19. Centro de Notificaciones
+    console.log('Creating table notificaciones...');
+    await client.query(`
+      CREATE TABLE IF NOT EXISTS public.notificaciones (
+          id SERIAL PRIMARY KEY,
+          usuario_id INTEGER NOT NULL REFERENCES public.usuarios(id) ON DELETE CASCADE,
+          titulo VARCHAR(255) NOT NULL,
+          mensaje TEXT NOT NULL,
+          leido BOOLEAN DEFAULT false,
+          tipo VARCHAR(50) DEFAULT 'info', -- 'cita', 'dictamen', 'asignacion', 'subsanacion'
+          enlace VARCHAR(255),
+          created_at TIMESTAMP WITHOUT TIME ZONE DEFAULT CURRENT_TIMESTAMP
+      );
+    `);
+
     console.log('🎉 ¡Todas las migraciones se ejecutaron con éxito!');
   } catch (error) {
     console.error('❌ Error ejecutando las migraciones agrupadas:', error);

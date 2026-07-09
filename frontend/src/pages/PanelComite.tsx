@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import axios from 'axios';
 import { useNavigate } from 'react-router-dom';
 import AsignarRevisorModal from '../components/AsignarRevisorModal';
+import NotificacionesMenu from '../components/NotificacionesMenu';
 
 // MAGIA: El sistema detectará automáticamente la URL según dónde esté publicado
 const API_URL = import.meta.env.VITE_API_URL || (import.meta.env.DEV ? 'http://localhost:3000' : window.location.origin);
@@ -568,38 +569,41 @@ export default function PanelComite() {
   };
 
   return (
-    <div className="min-h-screen bg-slate-50 font-sans flex flex-col selection:bg-red-500 selection:text-white overflow-x-hidden">
+    <div className="min-h-screen bg-zinc-50 font-sans flex flex-col selection:bg-red-500 selection:text-white overflow-x-hidden">
       
       {/* NAVEGACIÓN SUPERIOR UNIFICADA */}
-      <nav className="bg-gradient-to-r from-[#0B132B] to-[#121E3A] text-white shadow-xl z-10 relative border-b border-[#1E293B]">
+      <nav className="bg-white/90 backdrop-blur-md border-b border-zinc-200 sticky top-0 z-50 shadow-sm">
         <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 h-14 sm:h-16 flex items-center justify-between relative z-10">
           
           {/* Logo con Link a Landing Page */}
           <div className="flex items-center gap-3 cursor-pointer hover:opacity-90 transition-opacity" onClick={() => navigate('/')}>
-            <div className="w-8 h-8 bg-[#D4AF37] rounded-lg flex items-center justify-center font-black text-[#0B132B] shadow-md shadow-[#D4AF37]/15">U</div>
+            <div className="w-8 h-8 bg-zinc-900 rounded-lg flex items-center justify-center font-semibold text-white text-sm">U</div>
             <div className="flex flex-col">
-              <span className="font-black text-xs sm:text-sm tracking-tight leading-none text-white">CIEI <span className="font-normal text-slate-400 hidden sm:inline">| Sala de Control</span></span>
-              <span className="text-[9px] font-bold text-[#D4AF37] uppercase tracking-wider mt-0.5">Volver al Inicio</span>
+              <span className="font-semibold text-xs sm:text-sm tracking-tight leading-none text-zinc-900">CIEI <span className="font-normal text-zinc-400 hidden sm:inline">| Sala de Control</span></span>
+              <span className="text-[9px] font-medium text-zinc-500 uppercase tracking-wider mt-0.5">Volver al Inicio</span>
             </div>
-            <span className="ml-3 bg-[#D4AF37]/10 border border-[#D4AF37]/25 text-[#D4AF37] text-[9px] font-black px-2 py-0.5 rounded uppercase tracking-wider hidden sm:inline">
+            <span className="ml-3 bg-zinc-100 border border-zinc-200 text-zinc-700 text-[9px] font-semibold px-2 py-0.5 rounded uppercase tracking-wider hidden sm:inline">
               {usuario?.rol}
             </span>
           </div>
           
-          {/* Menú de Perfil de Usuario */}
-          <div className="relative">
-            <div 
-              className="flex items-center gap-3 cursor-pointer hover:bg-white/10 px-3 py-1.5 rounded-xl transition-all"
-              onClick={() => setMenuPerfilAbierto(!menuPerfilAbierto)}
-            >
-              <div className="text-right hidden sm:block">
-                <p className="text-xs font-bold text-white leading-tight">{usuario?.nombres}</p>
-                <p className="text-[9px] text-slate-400 font-bold tracking-wide uppercase">Menú ▼</p>
+          {/* Menú de Perfil de Usuario y Notificaciones */}
+          <div className="flex items-center gap-2.5">
+            <NotificacionesMenu />
+
+            <div className="relative">
+              <div 
+                className="flex items-center gap-3 cursor-pointer hover:bg-zinc-50 px-3 py-1.5 rounded-xl transition-all border border-transparent hover:border-zinc-200"
+                onClick={() => setMenuPerfilAbierto(!menuPerfilAbierto)}
+              >
+                <div className="text-right hidden sm:block">
+                  <p className="text-xs font-semibold text-zinc-800 leading-tight">{usuario?.nombres}</p>
+                  <p className="text-[9px] text-zinc-450 font-medium tracking-wide uppercase">Menú ▼</p>
+                </div>
+                <div className="w-8 h-8 bg-zinc-100 hover:bg-zinc-200 text-zinc-700 rounded-full flex items-center justify-center font-bold shadow-sm border border-zinc-200">
+                  {usuario?.nombres.charAt(0)}
+                </div>
               </div>
-              <div className="w-8 h-8 bg-slate-800 hover:bg-slate-700 text-[#D4AF37] rounded-full flex items-center justify-center font-black shadow-md border border-slate-700">
-                {usuario?.nombres.charAt(0)}
-              </div>
-            </div>
 
             {/* Menú Desplegable */}
             {menuPerfilAbierto && (
@@ -616,6 +620,7 @@ export default function PanelComite() {
             )}
           </div>
         </div>
+      </div>
       </nav>
 
       {/* PESTAÑAS DE NAVEGACIÓN PREMIUM */}

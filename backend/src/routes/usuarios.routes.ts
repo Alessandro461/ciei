@@ -9,7 +9,10 @@ import {
     firmarDeclaracionCoI,
     obtenerEstadoDeclaracionCoI,
     aceptarConfidencialidadAnexoL,
-    subirFirmaUsuario
+    subirFirmaUsuario,
+    obtenerNotificaciones,
+    marcarComoLeida,
+    marcarTodasComoLeidas
 } from '../controllers/usuarios.controller';
 import { verificarToken } from '../middlewares/authMiddleware';
 import { uploadFirma } from '../middlewares/upload.middleware';
@@ -22,6 +25,13 @@ const router = Router();
 router.get('/perfil', verificarToken, obtenerMiPerfil);    // Leer datos (DNI, correo)
 router.put('/perfil', verificarToken, actualizarMiPerfil); // Guardar cambios
 router.post('/perfil/firma', verificarToken, uploadFirma.single('firma'), subirFirmaUsuario); // Subir firma en imagen
+
+// ==========================================
+// RUTAS DE NOTIFICACIONES
+// ==========================================
+router.get('/notificaciones', verificarToken, obtenerNotificaciones);
+router.put('/notificaciones/leer-todas', verificarToken, marcarTodasComoLeidas);
+router.put('/notificaciones/:id/leer', verificarToken, marcarComoLeida);
 
 // ==========================================
 // RUTAS DE DECLARACIONES Y CONFIDENCIALIDAD

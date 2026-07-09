@@ -3,6 +3,7 @@ import { AuthRequest } from '../middlewares/authMiddleware';
 import { pool } from '../db';
 import PDFDocument from 'pdfkit';
 import { enviarCorreo } from '../utils/mailer';
+import { crearNotificacionInterna } from './usuarios.controller';
 import fs from 'fs';
 import path from 'path';
 import { sellarDocumentosAprobados } from '../utils/pdfStamper';
@@ -322,6 +323,28 @@ export const dictaminarSolicitud = async (req: AuthRequest, res: Response): Prom
             await sellarDocumentosAprobados(solicitudId);
         }
 
+        // Registrar notificación interna para el Investigador sobre el dictamen
+        try {
+            let tituloNotif = '⚖️ Dictamen Emitido';
+            if (nuevo_estado === 'aprobado') {
+                tituloNotif = '✅ Proyecto Aprobado';
+            } else if (nuevo_estado === 'observado') {
+                tituloNotif = '⚠️ Observaciones en su Proyecto';
+            } else if (nuevo_estado === 'rechazado') {
+                tituloNotif = '❌ Proyecto No Aprobado';
+            }
+
+            await crearNotificacionInterna(
+                solicitud.investigador_id,
+                tituloNotif,
+                `El comité ha evaluado su proyecto "${solicitud.titulo_proyecto}" y ha emitido el veredicto: ${nuevo_estado.toUpperCase()}.`,
+                'dictamen',
+                `/expediente/${solicitudId}`
+            );
+        } catch (notifyErr) {
+            console.error('Error al registrar notificación interna de dictamen:', notifyErr);
+        }
+
         // 2. MAGIA KODIAK: Buscar el correo del investigador y enviar alerta
         try {
             const userRes = await pool.query('SELECT nombres, correo_institucional FROM usuarios WHERE id = $1', [solicitud.investigador_id]);
@@ -539,6 +562,36 @@ export const asignarRevisor = async (req: AuthRequest, res: Response): Promise<v
             }
 
             await client.query('COMMIT');
+
+            // Enviar notificaciones internas a los revisores asignados
+            try {
+                const proyectoRes = await pool.query("SELECT titulo_proyecto, numero_expediente FROM solicitudes WHERE id = $1", [solicitudId]);
+                const titProyecto = proyectoRes.rows[0]?.titulo_proyecto || '';
+                const numProyecto = proyectoRes.rows[0]?.numero_expediente || '';
+
+                // Al principal
+                await crearNotificacionInterna(
+                    principal_id,
+                    '📋 Asignación de Expediente (Revisor Principal)',
+                    `Se le ha asignado el proyecto "${titProyecto}" (${numProyecto}) para evaluación principal.`,
+                    'asignacion',
+                    `/comite/evaluar/${solicitudId}`
+                );
+
+                // A los secundarios
+                for (const secId of secundarios_ids) {
+                    await crearNotificacionInterna(
+                        secId,
+                        '📋 Asignación de Expediente (Revisor Secundario)',
+                        `Se le ha asignado el proyecto "${titProyecto}" (${numProyecto}) para evaluación secundaria.`,
+                        'asignacion',
+                        `/comite/evaluar/${solicitudId}`
+                    );
+                }
+            } catch (notifyErr) {
+                console.error('Error al notificar asignaciones:', notifyErr);
+            }
+
             res.json({ mensaje: 'Revisores asignados con éxito. El expediente se encuentra en estado de revisión.' });
         } catch (transError) {
             await client.query('ROLLBACK');
@@ -1079,6 +1132,20 @@ export const aprobarSolicitud = async (req: AuthRequest, res: Response): Promise
         const solicitudId = parseInt(id as string, 10);
         await sellarDocumentosAprobados(solicitudId);
 
+        // Registrar notificación interna de aprobación
+        try {
+            const solicitud = result.rows[0];
+            await crearNotificacionInterna(
+                solicitud.investigador_id,
+                '✅ Proyecto Aprobado',
+                `Su proyecto "${solicitud.titulo_proyecto}" ha sido aprobado oficialmente por el CIEI.`,
+                'dictamen',
+                `/expediente/${id}`
+            );
+        } catch (notifyErr) {
+            console.error('Error al registrar notificación interna en aprobarSolicitud:', notifyErr);
+        }
+
         res.json({ mensaje: '¡Proyecto Aprobado Oficialmente!', solicitud: result.rows[0] });
     } catch (error) {
         console.error('Error al aprobar:', error);
@@ -1202,6 +1269,56 @@ export const enviarSolicitud = async (req: AuthRequest, res: Response): Promise<
             'UPDATE solicitudes SET estado_actual = $1, updated_at = NOW() WHERE id = $2',
             [nuevoEstado, id]
         );
+
+        // Notificaciones internas de flujo
+        try {
+            const solRes = await pool.query('SELECT titulo_proyecto, numero_expediente FROM solicitudes WHERE id = $1', [id]);
+            const titProyecto = solRes.rows[0]?.titulo_proyecto || '';
+            const numProyecto = solRes.rows[0]?.numero_expediente || '';
+
+            if (nuevoEstado === 'enviado') {
+                // Notificar al comité (admins, presidente, secretario)
+                const comiteRes = await pool.query("SELECT id FROM usuarios WHERE rol IN ('admin', 'presidente', 'secretario')");
+                for (const user of comiteRes.rows) {
+                    await crearNotificacionInterna(
+                        user.id,
+                        '📥 Nuevo Expediente Recibido',
+                        `Se ha recibido el proyecto "${titProyecto}" (${numProyecto}) para evaluación.`,
+                        'asignacion',
+                        `/comite/evaluar/${id}`
+                    );
+                }
+            } else if (nuevoEstado === 'subsanado') {
+                // Notificar a los revisores asignados
+                const revisoresRes = await pool.query(
+                    "SELECT revisor_id FROM asignaciones_revision WHERE solicitud_id = $1",
+                    [id]
+                );
+                for (const r of revisoresRes.rows) {
+                    await crearNotificacionInterna(
+                        r.revisor_id,
+                        '✏️ Expediente Subsanado',
+                        `El investigador ha subsanado las observaciones del proyecto "${titProyecto}" (${numProyecto}).`,
+                        'subsanacion',
+                        `/comite/evaluar/${id}`
+                    );
+                }
+
+                // Notificar a los directivos también
+                const comiteRes = await pool.query("SELECT id FROM usuarios WHERE rol IN ('admin', 'presidente', 'secretario')");
+                for (const user of comiteRes.rows) {
+                    await crearNotificacionInterna(
+                        user.id,
+                        '✏️ Expediente Subsanado',
+                        `El investigador ha subsanado las observaciones del proyecto "${titProyecto}" (${numProyecto}).`,
+                        'subsanacion',
+                        `/comite/evaluar/${id}`
+                    );
+                }
+            }
+        } catch (notifyErr) {
+            console.error('Error al enviar notificaciones de flujo enviar/subsanar:', notifyErr);
+        }
 
         res.json({ message: `Expediente actualizado exitosamente a: ${nuevoEstado}` });
     } catch (error) {
@@ -1656,6 +1773,15 @@ export const programarCita = async (req: AuthRequest, res: Response): Promise<vo
             [solicitudId, fecha_hora, lugar, motivo, solicitadoPor]
         );
 
+        // Registrar notificación interna
+        await crearNotificacionInterna(
+            solicitud.investigador_id,
+            '📅 Cita Presencial Programada',
+            `Se ha programado una reunión presencial para su proyecto "${solicitud.titulo_proyecto}". Lugar: ${lugar}.`,
+            'cita',
+            `/expediente/${solicitudId}`
+        );
+
         // 4. Enviar notificación por correo
         try {
             const asunto = 'Cita Presencial Programada - Comité de Ética CIEI';
@@ -1751,7 +1877,7 @@ export const actualizarEstadoCita = async (req: AuthRequest, res: Response): Pro
         if (estado === 'cancelada') {
             try {
                 const solicitudRes = await pool.query(
-                    `SELECT s.titulo_proyecto, u.nombres, u.apellidos, u.correo_institucional 
+                    `SELECT s.id, s.titulo_proyecto, s.investigador_id, u.nombres, u.apellidos, u.correo_institucional 
                      FROM solicitudes s
                      JOIN usuarios u ON s.investigador_id = u.id
                      WHERE s.id = $1`,
@@ -1760,6 +1886,16 @@ export const actualizarEstadoCita = async (req: AuthRequest, res: Response): Pro
 
                 if (solicitudRes.rowCount > 0) {
                     const solicitud = solicitudRes.rows[0];
+                    
+                    // Registrar notificación interna de cancelación
+                    await crearNotificacionInterna(
+                        solicitud.investigador_id,
+                        '❌ Cita Presencial Cancelada',
+                        `La reunión presencial para su proyecto "${solicitud.titulo_proyecto}" ha sido cancelada.`,
+                        'cita',
+                        `/expediente/${cita.solicitud_id}`
+                    );
+
                     const asunto = 'Cita Presencial Cancelada - Comité de Ética CIEI';
                     const mensajeHtml = `
                         <div style="font-family: sans-serif; max-width: 600px; margin: 0 auto; border: 1px solid #e2e8f0; border-radius: 12px; overflow: hidden;">

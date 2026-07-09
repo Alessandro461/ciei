@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useParams, useNavigate, Link } from 'react-router-dom';
 import axios from 'axios';
+import NotificacionesMenu from '../components/NotificacionesMenu';
 
 const API_URL = import.meta.env.VITE_API_URL || (import.meta.env.DEV ? 'http://localhost:3000' : window.location.origin);
 
@@ -398,18 +399,19 @@ export default function ExpedienteDetalle() {
   }
 
   return (
-    <div className="min-h-screen bg-slate-50 font-sans flex flex-col relative overflow-x-hidden">
+    <div className="min-h-screen bg-zinc-50 font-sans flex flex-col relative overflow-x-hidden">
       
       {/* NAVEGACIÓN SUPERIOR UNIFICADA */}
-      <nav className="bg-gradient-to-r from-[#0B132B] to-[#121E3A] text-white shadow-xl z-10 relative border-b border-[#1E293B]">
+      <nav className="bg-white/90 backdrop-blur-md border-b border-zinc-200 sticky top-0 z-50 shadow-sm">
         <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 h-14 sm:h-16 flex items-center justify-between">
-          <Link to="/dashboard" className="flex items-center gap-2.5 text-xs font-bold text-slate-300 hover:text-white transition-all hover:translate-x-[-2px] cursor-pointer">
-            <svg className="w-4 h-4 text-[#D4AF37]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M10 19l-7-7m0 0l7-7m-7 7h18"/></svg>
+          <Link to="/dashboard" className="flex items-center gap-2.5 text-xs font-semibold text-zinc-500 hover:text-zinc-800 transition-all hover:translate-x-[-2px] cursor-pointer">
+            <svg className="w-4 h-4 text-zinc-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M10 19l-7-7m0 0l7-7m-7 7h18"/></svg>
             <span className="hidden sm:inline">Volver a Mis Expedientes</span>
             <span className="sm:hidden">Volver</span>
           </Link>
-          <div className="flex items-center gap-3">
-            <span className="text-[10px] bg-white/10 border border-slate-700/60 px-3 py-1.5 rounded-lg font-black tracking-widest uppercase text-slate-300">
+          <div className="flex items-center gap-2.5">
+            <NotificacionesMenu />
+            <span className="text-[10px] bg-zinc-100 border border-zinc-200 px-3 py-1.5 rounded-lg font-semibold uppercase text-zinc-600">
               ID Código: #{expediente?.id}
             </span>
           </div>
