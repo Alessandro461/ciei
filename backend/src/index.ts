@@ -9,6 +9,7 @@ import solicitudesRoutes from './routes/solicitudes.routes';
 import usuariosRoutes from './routes/usuarios.routes'; // <-- 1. Aquí lo importamos
 import adminRoutes from './routes/admin.routes'; // <-- 2. ¡Y aquí también!
 import portalRoutes from './routes/portal.routes';
+import { verificarConfiguracionCorreo } from './utils/mailer';
 dotenv.config();
 
 const app = express();
@@ -42,4 +43,5 @@ app.get('/', async (req, res) => {
 // Levantar servidor
 app.listen(port, () => {
   console.log(`🚀 Servidor backend corriendo en http://localhost:${port}`);
+  verificarConfiguracionCorreo();
 });

@@ -19,6 +19,8 @@ interface Documento {
 export default function EvaluarExpediente() {
   const { id } = useParams();
   const navigate = useNavigate();
+  const userStr = localStorage.getItem('usuario');
+  const usuario = userStr ? JSON.parse(userStr) : null;
   
   // ==========================================
   // ESTADOS DEL SISTEMA
@@ -45,6 +47,16 @@ export default function EvaluarExpediente() {
   });
 
   const [checklistDataPayload, setChecklistDataPayload] = useState<any>(null);
+
+  // Estados para Citas Presenciales
+  const [citaActiva, setCitaActiva] = useState<any | null>(null);
+  const [modalCitaAbierto, setModalCitaAbierto] = useState(false);
+  const [nuevaCita, setNuevaCita] = useState({
+    fecha: '',
+    hora: '',
+    lugar: '',
+    motivo: ''
+  });
 
   // Toast notifications state
   interface Toast {
@@ -96,6 +108,18 @@ export default function EvaluarExpediente() {
   // ==========================================
   // EFECTO DE CARGA INICIAL
   // ==========================================
+  const cargarCitaActiva = async () => {
+    try {
+      const token = localStorage.getItem('token');
+      const res = await axios.get(`${API_URL}/api/solicitudes/${id}/cita`, {
+        headers: { Authorization: `Bearer ${token}` }
+      });
+      setCitaActiva(res.data.cita);
+    } catch (e) {
+      console.warn("No se pudo cargar la cita activa.");
+    }
+  };
+
   useEffect(() => {
     const cargarDatosYAnexos = async () => {
       try {
@@ -117,6 +141,9 @@ export default function EvaluarExpediente() {
           console.warn("No se pudo cargar los detalles del proyecto.");
         }
 
+        // 3. Cargar cita activa si la hubiera
+        await cargarCitaActiva();
+
       } catch (error) {
         console.error('Error al cargar la información del expediente', error);
       }
@@ -127,6 +154,53 @@ export default function EvaluarExpediente() {
   // ==========================================
   // FUNCIONES PRINCIPALES
   // ==========================================
+
+  const handleProgramarCita = async () => {
+    if (!nuevaCita.fecha || !nuevaCita.hora || !nuevaCita.lugar || !nuevaCita.motivo) {
+      showToast("⚠️ Complete todos los campos de la cita presencial.", "warning");
+      return;
+    }
+
+    try {
+      const token = localStorage.getItem('token');
+      const fechaHoraConcat = `${nuevaCita.fecha}T${nuevaCita.hora}`;
+      
+      await axios.post(`${API_URL}/api/solicitudes/${id}/cita`, {
+        fecha_hora: fechaHoraConcat,
+        lugar: nuevaCita.lugar,
+        motivo: nuevaCita.motivo
+      }, {
+        headers: { Authorization: `Bearer ${token}` }
+      });
+
+      showToast("✅ Cita presencial programada con éxito.", "success");
+      setModalCitaAbierto(false);
+      setNuevaCita({ fecha: '', hora: '', lugar: '', motivo: '' });
+      cargarCitaActiva();
+    } catch (error: any) {
+      showToast("❌ Error al programar la cita: " + (error.response?.data?.error || error.message), "error");
+    }
+  };
+
+  const handleCancelarCita = async (citaId: number) => {
+    if (!window.confirm("¿Está seguro de cancelar esta cita presencial? Se le enviará un correo de notificación al investigador.")) {
+      return;
+    }
+
+    try {
+      const token = localStorage.getItem('token');
+      await axios.put(`${API_URL}/api/solicitudes/cita/${citaId}/estado`, {
+        estado: 'cancelada'
+      }, {
+        headers: { Authorization: `Bearer ${token}` }
+      });
+
+      showToast("✅ Cita presencial cancelada.", "success");
+      cargarCitaActiva();
+    } catch (error: any) {
+      showToast("❌ Error al cancelar la cita: " + (error.response?.data?.error || error.message), "error");
+    }
+  };
 
   // Procesar y enviar el formulario de evaluación (Recomendación Técnica o Veredicto Consolidado)
   const procesarDictamen = async () => {
@@ -588,6 +662,46 @@ export default function EvaluarExpediente() {
             )}
           </div>
 
+          {/* NUEVA TARJETA: CITAS PRESENCIALES */}
+          {(miRolAsignacion === 'principal' || usuario?.rol === 'presidente' || usuario?.rol === 'secretario' || usuario?.rol === 'admin') && (
+            <div className="bg-white p-5 rounded-xl border border-zinc-200 shadow-sm shrink-0 mb-4">
+              <h2 className="text-xs font-semibold text-zinc-400 uppercase tracking-wider mb-3">📅 Reunión / Cita Presencial</h2>
+              
+              {citaActiva ? (
+                <div className="bg-zinc-50 border border-zinc-200 rounded-lg p-4 space-y-2.5">
+                  <div className="flex justify-between items-start">
+                    <span className="text-[10px] font-bold text-amber-700 bg-amber-50 border border-amber-200 px-2 py-0.5 rounded uppercase">Cita Pendiente</span>
+                    <button
+                      onClick={() => handleCancelarCita(citaActiva.id)}
+                      className="text-xs text-red-500 hover:text-red-700 font-semibold"
+                    >
+                      Cancelar cita
+                    </button>
+                  </div>
+                  
+                  <div className="text-xs text-zinc-600 space-y-1">
+                    <p>📅 <b>Fecha y Hora:</b> {new Date(citaActiva.fecha_hora).toLocaleString('es-PE', { timeZone: 'America/Lima' })}</p>
+                    <p>📍 <b>Lugar:</b> {citaActiva.lugar}</p>
+                    <p>📝 <b>Motivo:</b> {citaActiva.motivo}</p>
+                    <p className="text-[9px] text-zinc-400 italic">Programada por: {citaActiva.solicitante_nombres} {citaActiva.solicitante_apellidos}</p>
+                  </div>
+                </div>
+              ) : (
+                <div className="space-y-3">
+                  <p className="text-xs text-zinc-500 leading-relaxed">
+                    Si requiere que el investigador acuda de manera presencial a sustentar su proyecto o aclarar observaciones, puede programarle una cita.
+                  </p>
+                  <button
+                    onClick={() => setModalCitaAbierto(true)}
+                    className="bg-zinc-900 hover:bg-zinc-800 text-white font-medium text-xs px-4 py-2 rounded-lg transition-colors cursor-pointer w-full sm:w-auto"
+                  >
+                    Programar Cita Presencial
+                  </button>
+                </div>
+              )}
+            </div>
+          )}
+
           {/* TARJETA 3: Formulario de Dictamen Avanzado */}
           <div className="bg-white p-6 rounded-2xl shadow-sm border-2 border-slate-200 shrink-0">
             <h2 className="text-sm font-black text-slate-400 uppercase tracking-widest mb-4">⚖️ Emisión de Dictamen</h2>
@@ -1003,6 +1117,77 @@ export default function EvaluarExpediente() {
           </div>
         </div>
       )}
+      {/* Modal para Programar Cita Presencial */}
+      {modalCitaAbierto && (
+        <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4 backdrop-blur-sm">
+          <div className="bg-white rounded-2xl max-w-md w-full p-6 space-y-4 border border-zinc-200 shadow-xl">
+            <div>
+              <h3 className="text-lg font-semibold text-zinc-900">Programar Cita Presencial</h3>
+              <p className="text-xs text-zinc-500">Se le enviará una notificación por correo institucional al Investigador automáticamente.</p>
+            </div>
+
+            <div className="space-y-3">
+              <div>
+                <label className="block text-xs font-semibold text-zinc-655 mb-1">Fecha de la Cita</label>
+                <input
+                  type="date"
+                  value={nuevaCita.fecha}
+                  onChange={(e) => setNuevaCita({ ...nuevaCita, fecha: e.target.value })}
+                  className="w-full px-3 py-2 border border-zinc-200 rounded-lg text-sm bg-white text-zinc-900 outline-none focus:border-zinc-400"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-semibold text-zinc-655 mb-1">Hora de la Cita</label>
+                <input
+                  type="time"
+                  value={nuevaCita.hora}
+                  onChange={(e) => setNuevaCita({ ...nuevaCita, hora: e.target.value })}
+                  className="w-full px-3 py-2 border border-zinc-200 rounded-lg text-sm bg-white text-zinc-900 outline-none focus:border-zinc-400"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-semibold text-zinc-655 mb-1">Lugar / Ubicación</label>
+                <input
+                  type="text"
+                  placeholder="Ej: Oficina del CIEI - 2do Piso Pabellón Administrativo"
+                  value={nuevaCita.lugar}
+                  onChange={(e) => setNuevaCita({ ...nuevaCita, lugar: e.target.value })}
+                  className="w-full px-3 py-2 border border-zinc-200 rounded-lg text-sm bg-white text-zinc-900 outline-none focus:border-zinc-400 placeholder:text-zinc-400"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-semibold text-zinc-655 mb-1">Motivo o Puntos a Tratar</label>
+                <textarea
+                  rows={3}
+                  placeholder="Ej: Sustentación del protocolo en modelos animales y absolución de dudas bioéticas."
+                  value={nuevaCita.motivo}
+                  onChange={(e) => setNuevaCita({ ...nuevaCita, motivo: e.target.value })}
+                  className="w-full px-3 py-2 border border-zinc-200 rounded-lg text-sm bg-white text-zinc-900 outline-none focus:border-zinc-400 placeholder:text-zinc-400 resize-none"
+                />
+              </div>
+            </div>
+
+            <div className="flex justify-end gap-2.5 pt-2">
+              <button
+                onClick={() => setModalCitaAbierto(false)}
+                className="px-4 py-2 border border-zinc-200 hover:bg-zinc-50 text-zinc-700 font-medium text-xs rounded-lg transition-colors cursor-pointer"
+              >
+                Cerrar
+              </button>
+              <button
+                onClick={handleProgramarCita}
+                className="px-4 py-2 bg-zinc-900 hover:bg-zinc-800 text-white font-medium text-xs rounded-lg transition-colors cursor-pointer"
+              >
+                Programar y Notificar
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
       {/* Toast Notification Container */}
       <div className="fixed bottom-6 right-6 z-50 flex flex-col gap-3 max-w-md w-full pointer-events-none">
         {toasts.map(toast => {

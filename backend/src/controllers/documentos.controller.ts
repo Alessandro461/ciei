@@ -76,7 +76,7 @@ export const subirDocumento = async (req: AuthRequest, res: Response): Promise<v
                                     </div>
                                 </div>
                             `;
-                            enviarCorreo(secRow.correo_institucional, asunto, mensajeHtml);
+                            await enviarCorreo(secRow.correo_institucional, asunto, mensajeHtml, 'evento_adverso');
                         }
                     }
                 } catch (emailError) {

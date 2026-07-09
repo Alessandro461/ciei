@@ -238,6 +238,35 @@ async function runAllMigrations() {
       console.log('✅ Cronograma sembrado correctamente.');
     }
 
+    // 17. Log de correos electrónicos enviados
+    console.log('Creating table log_correos...');
+    await client.query(`
+      CREATE TABLE IF NOT EXISTS public.log_correos (
+          id             SERIAL PRIMARY KEY,
+          destinatario   VARCHAR(255) NOT NULL,
+          asunto         TEXT NOT NULL,
+          evento         VARCHAR(50)  NOT NULL,
+          exito          BOOLEAN      NOT NULL,
+          error_detalle  TEXT,
+          created_at     TIMESTAMP    DEFAULT NOW()
+      );
+    `);
+
+    // 18. Citas Presenciales
+    console.log('Creating table citas_presenciales...');
+    await client.query(`
+      CREATE TABLE IF NOT EXISTS public.citas_presenciales (
+          id SERIAL PRIMARY KEY,
+          solicitud_id INTEGER NOT NULL REFERENCES public.solicitudes(id) ON DELETE CASCADE,
+          fecha_hora TIMESTAMP NOT NULL,
+          lugar VARCHAR(255) NOT NULL,
+          motivo TEXT NOT NULL,
+          estado VARCHAR(20) DEFAULT 'pendiente', -- 'pendiente', 'realizada', 'cancelada'
+          solicitado_por INTEGER NOT NULL REFERENCES public.usuarios(id) ON DELETE CASCADE,
+          created_at TIMESTAMP WITHOUT TIME ZONE DEFAULT CURRENT_TIMESTAMP
+      );
+    `);
+
     console.log('🎉 ¡Todas las migraciones se ejecutaron con éxito!');
   } catch (error) {
     console.error('❌ Error ejecutando las migraciones agrupadas:', error);

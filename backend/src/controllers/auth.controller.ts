@@ -200,7 +200,7 @@ export const solicitarRecuperacionPassword = async (req: Request, res: Response)
             </div>
         `;
 
-        const enviado = await enviarCorreo(correo_institucional, asunto, mensajeHtml);
+        const enviado = await enviarCorreo(correo_institucional, asunto, mensajeHtml, 'recuperacion_password');
 
         if (enviado) {
             res.json({ mensaje: 'Se ha enviado un enlace de recuperación a su correo institucional.' });

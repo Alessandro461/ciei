@@ -19,6 +19,7 @@ export default function Dashboard() {
   const [solicitudes, setSolicitudes] = useState<Solicitud[]>([]);
   const [usuario, setUsuario] = useState<{ nombres: string; apellidos: string; rol: string } | null>(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const [citasPendientes, setCitasPendientes] = useState<any[]>([]);
   const navigate = useNavigate();
 
   const cargarExpedientes = async () => {
@@ -35,6 +36,18 @@ export default function Dashboard() {
     }
   };
 
+  const cargarCitasActivas = async () => {
+    const token = localStorage.getItem('token');
+    try {
+      const respuesta = await axios.get(`${API_URL}/api/solicitudes/citas/activas`, {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      setCitasPendientes(respuesta.data.citas || []);
+    } catch (error) {
+      console.error('Error al cargar citas activas:', error);
+    }
+  };
+
   useEffect(() => {
     const token = localStorage.getItem('token');
     const userStr = localStorage.getItem('usuario');
@@ -46,6 +59,7 @@ export default function Dashboard() {
     
     if (userStr) setUsuario(JSON.parse(userStr));
     cargarExpedientes();
+    cargarCitasActivas();
   }, [navigate]);
 
   const cerrarSesion = () => {
@@ -136,6 +150,36 @@ export default function Dashboard() {
             Nuevo Expediente
           </button>
         </div>
+
+        {/* BANNER DE CITAS PENDIENTES */}
+        {citasPendientes.length > 0 && (
+          <div className="space-y-3">
+            {citasPendientes.map((cita) => (
+              <div
+                key={cita.id}
+                onClick={() => navigate(`/expediente/${cita.solicitud_id}`)}
+                className="bg-amber-50/50 border border-amber-200 rounded-xl p-4 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 shadow-sm hover:border-amber-300 transition-all cursor-pointer"
+              >
+                <div className="flex items-start gap-3">
+                  <span className="text-base shrink-0 mt-0.5">⚠️</span>
+                  <div>
+                    <h4 className="text-[10px] font-bold text-amber-700 uppercase tracking-wider">Cita Presencial Programada</h4>
+                    <p className="text-xs text-amber-850 font-medium mt-1 leading-relaxed">
+                      El Comité solicita su presencia física para tratar observaciones del proyecto <b>"{cita.titulo_proyecto}"</b>.
+                    </p>
+                    <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-amber-700 mt-2 font-medium">
+                      <span>📅 <b>Fecha:</b> {new Date(cita.fecha_hora).toLocaleString('es-PE', { timeZone: 'America/Lima' })}</span>
+                      <span>📍 <b>Lugar:</b> {cita.lugar}</span>
+                    </div>
+                  </div>
+                </div>
+                <span className="text-xs font-semibold text-amber-700 bg-white border border-amber-200 px-3 py-1.5 rounded-lg transition-colors shrink-0">
+                  Ver Expediente ➔
+                </span>
+              </div>
+            ))}
+          </div>
+        )}
 
         {/* TARJETAS KPI */}
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-5">

@@ -332,8 +332,10 @@ export const dictaminarSolicitud = async (req: AuthRequest, res: Response): Prom
                 let mensajeHtml = '';
 
                 // Plantillas de correo según la decisión del comité
+                let evento = '';
                 if (nuevo_estado === 'aprobado') {
                     asunto = `✅ ¡Proyecto Aprobado! - Expediente ${solicitud.numero_expediente}`;
+                    evento = 'dictamen_aprobado';
                     mensajeHtml = `
                         <div style="font-family: Arial, sans-serif; color: #333; max-width: 600px; margin: auto; border: 1px solid #e2e8f0; border-radius: 10px; overflow: hidden;">
                             <div style="background-color: #10b981; padding: 20px; text-align: center; color: white;">
@@ -350,6 +352,7 @@ export const dictaminarSolicitud = async (req: AuthRequest, res: Response): Prom
                     `;
                 } else if (nuevo_estado === 'observado') {
                     asunto = `⚠️ Observaciones en su Proyecto - Expediente ${solicitud.numero_expediente}`;
+                    evento = 'dictamen_observado';
                     mensajeHtml = `
                         <div style="font-family: Arial, sans-serif; color: #333; max-width: 600px; margin: auto; border: 1px solid #e2e8f0; border-radius: 10px; overflow: hidden;">
                             <div style="background-color: #f59e0b; padding: 20px; text-align: center; color: white;">
@@ -367,11 +370,37 @@ export const dictaminarSolicitud = async (req: AuthRequest, res: Response): Prom
                             </div>
                         </div>
                     `;
+                } else if (nuevo_estado === 'rechazado') {
+                    asunto = `❌ Proyecto No Aprobado - Expediente ${solicitud.numero_expediente}`;
+                    evento = 'dictamen_rechazado';
+                    mensajeHtml = `
+                        <div style="font-family: Arial, sans-serif; color: #333; max-width: 600px; margin: auto; border: 1px solid #fecaca; border-radius: 10px; overflow: hidden;">
+                            <div style="background-color: #dc2626; padding: 20px; text-align: center; color: white;">
+                                <h2 style="margin: 0;">Dictamen Desfavorable</h2>
+                            </div>
+                            <div style="padding: 30px;">
+                                <p>Estimado/a <b>${investigador.nombres}</b>,</p>
+                                <p>Lamentamos informarle que su proyecto titulado <b>"${solicitud.titulo_proyecto}"</b> ha sido evaluado por el Comité de Ética en Investigación Científica (CIEI) y no ha sido aprobado.</p>
+                                ${comentarios ? `
+                                <p><b>Motivo del rechazo:</b></p>
+                                <div style="background-color: #fef2f2; border-left: 4px solid #dc2626; padding: 15px; margin: 20px 0; font-style: italic;">
+                                    ${comentarios}
+                                </div>
+                                ` : ''}
+                                <p>Si tiene dudas sobre esta resolución, puede comunicarse directamente con la secretaría técnica del Comité.</p>
+                                <br>
+                                <p>Atentamente,<br><b>El Comité de Ética (CIEI) - UNA Puno</b></p>
+                            </div>
+                            <div style="background-color: #fef2f2; padding: 12px 30px; border-top: 1px solid #fecaca;">
+                                <p style="font-size: 11px; color: #94a3b8; margin: 0; text-align: center;">Comité CIEI — Universidad Nacional del Altiplano, Puno</p>
+                            </div>
+                        </div>
+                    `;
                 }
 
-                // Disparamos el correo (No bloquea el código si el internet falla)
+                // Enviamos el correo con await para capturar fallos y registrarlos en log_correos
                 if (asunto !== '') {
-                    enviarCorreo(investigador.correo_institucional, asunto, mensajeHtml);
+                    await enviarCorreo(investigador.correo_institucional, asunto, mensajeHtml, evento);
                 }
             }
         } catch (mailError) {
@@ -1578,5 +1607,207 @@ export const reactivarEvaluacion = async (req: AuthRequest, res: Response): Prom
     } catch (error) {
         console.error('Error al reactivar evaluación:', error);
         res.status(500).json({ error: 'Falla interna al reactivar la evaluación.' });
+    }
+};
+
+// ==========================================
+// 12. GESTIÓN DE CITAS PRESENCIALES
+// ==========================================
+
+// Programar una nueva cita presencial
+export const programarCita = async (req: AuthRequest, res: Response): Promise<void> => {
+    try {
+        const { id } = req.params;
+        const solicitudId = parseInt(id, 10);
+        const { fecha_hora, lugar, motivo } = req.body;
+        const solicitadoPor = req.usuario.id;
+
+        if (!fecha_hora || !lugar || !motivo) {
+            res.status(400).json({ error: 'Por favor complete todos los datos requeridos (fecha_hora, lugar, motivo).' });
+            return;
+        }
+
+        // 1. Obtener la solicitud e información del investigador
+        const solicitudRes = await pool.query(
+            `SELECT s.id, s.titulo_proyecto, s.investigador_id, u.nombres, u.apellidos, u.correo_institucional 
+             FROM solicitudes s
+             JOIN usuarios u ON s.investigador_id = u.id
+             WHERE s.id = $1`,
+            [solicitudId]
+        );
+
+        if (solicitudRes.rowCount === 0) {
+            res.status(404).json({ error: 'No se encontró la solicitud.' });
+            return;
+        }
+
+        const solicitud = solicitudRes.rows[0];
+
+        // 2. Cancelar cualquier otra cita pendiente previa
+        await pool.query(
+            "UPDATE citas_presenciales SET estado = 'cancelada' WHERE solicitud_id = $1 AND estado = 'pendiente'",
+            [solicitudId]
+        );
+
+        // 3. Crear la nueva cita
+        const insertRes = await pool.query(
+            `INSERT INTO citas_presenciales (solicitud_id, fecha_hora, lugar, motivo, solicitado_por, estado)
+             VALUES ($1, $2, $3, $4, $5, 'pendiente') RETURNING *`,
+            [solicitudId, fecha_hora, lugar, motivo, solicitadoPor]
+        );
+
+        // 4. Enviar notificación por correo
+        try {
+            const asunto = 'Cita Presencial Programada - Comité de Ética CIEI';
+            const formattedDate = new Date(fecha_hora).toLocaleString('es-PE', { timeZone: 'America/Lima' });
+            
+            const mensajeHtml = `
+                <div style="font-family: sans-serif; max-width: 600px; margin: 0 auto; border: 1px solid #e2e8f0; border-radius: 12px; overflow: hidden;">
+                    <div style="background-color: #0f172a; padding: 25px; text-align: center; color: white;">
+                        <h2 style="margin: 0; font-size: 20px; font-weight: 600;">CITA PRESENCIAL PROGRAMADA</h2>
+                        <p style="margin: 5px 0 0 0; font-size: 13px; color: #94a3b8;">Comité de Ética en Investigación Científica (CIEI)</p>
+                    </div>
+                    <div style="padding: 30px; background-color: white;">
+                        <p>Estimado/a <b>${solicitud.nombres} ${solicitud.apellidos}</b>,</p>
+                        <p>Se le notifica que se ha programado una <b>reunión presencial</b> de sustentación o aclaración para su expediente de investigación.</p>
+                        
+                        <div style="background-color: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 15px; margin: 20px 0;">
+                            <p style="margin: 0 0 8px 0; font-size: 13px; color: #64748b;"><b>Detalles de la cita:</b></p>
+                            <p style="margin: 0 0 6px 0; font-size: 13px; color: #0f172a;">📅 <b>Fecha y Hora:</b> ${formattedDate}</p>
+                            <p style="margin: 0 0 6px 0; font-size: 13px; color: #0f172a;">📍 <b>Lugar:</b> ${lugar}</p>
+                            <p style="margin: 0; font-size: 13px; color: #0f172a;">📝 <b>Motivo/Puntos a tratar:</b> ${motivo}</p>
+                        </div>
+
+                        <p style="font-size: 12px; color: #64748b;">Por favor, asista puntualmente con los formatos y el material correspondiente de su proyecto <b>"${solicitud.titulo_proyecto}"</b>.</p>
+                        <br>
+                        <p style="margin: 0; font-size: 13px;">Atentamente,<br><b>El Comité de Ética (CIEI) - UNA Puno</b></p>
+                    </div>
+                    <div style="background-color: #f1f5f9; padding: 12px 30px; border-top: 1px solid #e2e8f0; text-align: center;">
+                        <p style="font-size: 11px; color: #94a3b8; margin: 0;">Este es un correo automático. Por favor, no responda directamente a este mensaje.</p>
+                    </div>
+                </div>
+            `;
+
+            await enviarCorreo(solicitud.correo_institucional, asunto, mensajeHtml, 'cita_programada');
+        } catch (mailError) {
+            console.error('Error al enviar correo de cita programada:', mailError);
+        }
+
+        res.json({ mensaje: 'Cita programada con éxito y correo de notificación enviado.', cita: insertRes.rows[0] });
+
+    } catch (error) {
+        console.error('Error al programar cita:', error);
+        res.status(500).json({ error: 'Falla interna al programar la cita.' });
+    }
+};
+
+// Obtener la cita activa (pendiente) de una solicitud
+export const obtenerCitaActiva = async (req: Request, res: Response): Promise<void> => {
+    try {
+        const { id } = req.params;
+        const solicitudId = parseInt(id, 10);
+
+        const result = await pool.query(
+            `SELECT c.*, u.nombres as solicitante_nombres, u.apellidos as solicitante_apellidos
+             FROM citas_presenciales c
+             JOIN usuarios u ON c.solicitado_por = u.id
+             WHERE c.solicitud_id = $1 AND c.estado = 'pendiente'
+             ORDER BY c.id DESC LIMIT 1`,
+            [solicitudId]
+        );
+
+        res.json({ cita: result.rows.length > 0 ? result.rows[0] : null });
+    } catch (error) {
+        console.error('Error al obtener cita activa:', error);
+        res.status(500).json({ error: 'Falla interna al obtener la cita.' });
+    }
+};
+
+// Actualizar el estado de una cita (marcar como realizada o cancelada)
+export const actualizarEstadoCita = async (req: AuthRequest, res: Response): Promise<void> => {
+    try {
+        const { citaId } = req.params;
+        const { estado } = req.body; // 'realizada' o 'cancelada'
+
+        if (!['realizada', 'cancelada'].includes(estado)) {
+            res.status(400).json({ error: 'Estado de cita no válido. Debe ser "realizada" o "cancelada".' });
+            return;
+        }
+
+        // 1. Actualizar estado
+        const result = await pool.query(
+            "UPDATE citas_presenciales SET estado = $1 WHERE id = $2 RETURNING *",
+            [estado, citaId]
+        );
+
+        if (result.rowCount === 0) {
+            res.status(404).json({ error: 'No se encontró la cita.' });
+            return;
+        }
+
+        const cita = result.rows[0];
+
+        // 2. Si es cancelada, notificar al investigador por correo
+        if (estado === 'cancelada') {
+            try {
+                const solicitudRes = await pool.query(
+                    `SELECT s.titulo_proyecto, u.nombres, u.apellidos, u.correo_institucional 
+                     FROM solicitudes s
+                     JOIN usuarios u ON s.investigador_id = u.id
+                     WHERE s.id = $1`,
+                    [cita.solicitud_id]
+                );
+
+                if (solicitudRes.rowCount > 0) {
+                    const solicitud = solicitudRes.rows[0];
+                    const asunto = 'Cita Presencial Cancelada - Comité de Ética CIEI';
+                    const mensajeHtml = `
+                        <div style="font-family: sans-serif; max-width: 600px; margin: 0 auto; border: 1px solid #e2e8f0; border-radius: 12px; overflow: hidden;">
+                            <div style="background-color: #dc2626; padding: 25px; text-align: center; color: white;">
+                                <h2 style="margin: 0; font-size: 20px; font-weight: 600;">CITA PRESENCIAL CANCELADA</h2>
+                                <p style="margin: 5px 0 0 0; font-size: 13px; color: #fca5a5;">Comité de Ética en Investigación Científica (CIEI)</p>
+                            </div>
+                            <div style="padding: 30px; background-color: white;">
+                                <p>Estimado/a <b>${solicitud.nombres} ${solicitud.apellidos}</b>,</p>
+                                <p>Se le notifica que la cita presencial programada para su proyecto <b>"${solicitud.titulo_proyecto}"</b> ha sido <b>CANCELADA</b>.</p>
+                                <p>No es necesario que asista en la fecha previamente fijada. Si el Comité lo requiere, se le programará una nueva reunión a la brevedad.</p>
+                                <br>
+                                <p style="margin: 0; font-size: 13px;">Atentamente,<br><b>El Comité de Ética (CIEI) - UNA Puno</b></p>
+                            </div>
+                            <div style="background-color: #f1f5f9; padding: 12px 30px; border-top: 1px solid #e2e8f0; text-align: center;">
+                                <p style="font-size: 11px; color: #94a3b8; margin: 0;">Este es un correo automático. Por favor, no responda directamente a este mensaje.</p>
+                            </div>
+                        </div>
+                    `;
+                    await enviarCorreo(solicitud.correo_institucional, asunto, mensajeHtml, 'cita_cancelada');
+                }
+            } catch (mailError) {
+                console.error('Error al enviar notificación de cancelación de cita:', mailError);
+            }
+        }
+
+        res.json({ mensaje: `La cita ha sido marcada como: ${estado}`, cita });
+    } catch (error) {
+        console.error('Error al actualizar estado de cita:', error);
+        res.status(500).json({ error: 'Falla interna al actualizar la cita.' });
+    }
+};
+
+// Obtener todas las citas presenciales pendientes del Investigador autenticado
+export const obtenerMisCitasActivas = async (req: AuthRequest, res: Response): Promise<void> => {
+    try {
+        const investigadorId = req.usuario.id;
+        const result = await pool.query(
+            `SELECT c.*, s.titulo_proyecto, s.numero_expediente
+             FROM citas_presenciales c
+             JOIN solicitudes s ON c.solicitud_id = s.id
+             WHERE s.investigador_id = $1 AND c.estado = 'pendiente'
+             ORDER BY c.fecha_hora ASC`,
+            [investigadorId]
+        );
+        res.json({ citas: result.rows });
+    } catch (error) {
+        console.error('Error al obtener mis citas:', error);
+        res.status(500).json({ error: 'Falla interna al obtener las citas.' });
     }
 };

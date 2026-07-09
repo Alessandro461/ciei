@@ -55,6 +55,7 @@ export default function ExpedienteDetalle() {
   const [cargando, setCargando] = useState(true);
   const [archivo, setArchivo] = useState<File | null>(null);
   const [subiendo, setSubiendo] = useState(false);
+  const [citaActiva, setCitaActiva] = useState<any | null>(null);
 
   const puedeEditar = expediente?.estado_actual === 'borrador' || expediente?.estado_actual === 'observado';
   const estaAprobado = expediente?.estado_actual === 'aprobado';
@@ -223,6 +224,16 @@ export default function ExpedienteDetalle() {
         headers: { Authorization: `Bearer ${token}` }
       });
       setHistorial(resHistorial.data.documentos || []);
+
+      // Cargar cita presencial si existiera
+      try {
+        const resCita = await axios.get(`${API_URL}/api/solicitudes/${id}/cita`, {
+          headers: { Authorization: `Bearer ${token}` }
+        });
+        setCitaActiva(resCita.data.cita);
+      } catch (citaErr) {
+        console.warn("No se pudo cargar la cita activa.");
+      }
 
     } catch (error: any) {
       console.error("Error al cargar el expediente:", error);
@@ -429,6 +440,35 @@ export default function ExpedienteDetalle() {
             </span>
           </div>
         </div>
+
+        {/* ALERTA DE CITA PRESENCIAL PENDIENTE */}
+        {citaActiva && (
+          <div className="bg-amber-50/50 border border-amber-200 rounded-2xl p-6 flex flex-col md:flex-row justify-between items-start md:items-center gap-6 shadow-sm">
+            <div className="space-y-2 flex-grow">
+              <h3 className="text-amber-900 font-semibold text-base flex items-center gap-2">
+                <span>📅 Cita Presencial Programada</span>
+              </h3>
+              <p className="text-xs text-amber-800 leading-relaxed max-w-2xl">
+                El Comité de Ética (CIEI) solicita su presencia física para la sustentación o aclaración del protocolo de investigación. Por favor acuda puntualmente.
+              </p>
+              
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 bg-white border border-amber-200 p-4 rounded-xl text-xs text-zinc-700 mt-2 font-medium">
+                <div>
+                  <span className="text-[10px] text-zinc-400 block font-bold uppercase tracking-wider">Fecha y Hora</span>
+                  <span className="text-zinc-900 font-semibold">{new Date(citaActiva.fecha_hora).toLocaleString('es-PE', { timeZone: 'America/Lima' })}</span>
+                </div>
+                <div>
+                  <span className="text-[10px] text-zinc-400 block font-bold uppercase tracking-wider">Lugar</span>
+                  <span className="text-zinc-900 font-semibold">{citaActiva.lugar}</span>
+                </div>
+                <div>
+                  <span className="text-[10px] text-zinc-400 block font-bold uppercase tracking-wider">Motivo / Indicaciones</span>
+                  <span className="text-zinc-950 font-semibold block">{citaActiva.motivo}</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        )}
 
         {/* ALERTA CRÍTICA: SI TIENE OBSERVACIONES */}
         {expediente?.estado_actual === 'observado' && expediente.comentarios_comite && (
