@@ -70,34 +70,37 @@ export default function ResetPassword() {
   };
 
   return (
-    <div className="min-h-screen bg-[#0B132B] font-sans flex items-center justify-center p-4 relative overflow-hidden">
-      {/* Elementos decorativos de fondo */}
-      <div className="absolute top-[-20%] left-[-20%] w-[60%] h-[60%] rounded-full bg-blue-900/10 blur-[120px] pointer-events-none"></div>
-      <div className="absolute bottom-[-20%] right-[-20%] w-[60%] h-[60%] rounded-full bg-[#D4AF37]/5 blur-[120px] pointer-events-none"></div>
-      <div className="absolute top-0 left-0 w-full h-full opacity-[0.02] bg-[url('https://www.transparenttextures.com/patterns/cubes.png')] pointer-events-none"></div>
+    <div className="min-h-screen bg-zinc-50 flex items-center justify-center p-4 font-sans">
+      <div className="bg-white border border-zinc-200 rounded-2xl p-8 w-full max-w-md shadow-sm">
 
-      <div className="bg-[#121E3A]/90 border border-slate-700/50 backdrop-blur-md p-8 sm:p-10 rounded-3xl w-full max-w-md shadow-2xl relative z-10">
-        
         {/* Cabecera del Logo */}
         <div className="text-center mb-8">
-          <img 
-            src="/logo.png" 
-            alt="CIEI UNA Puno" 
-            className="h-16 mx-auto mb-4 object-contain filter brightness-110 drop-shadow-xl" 
+          <img
+            src="/logo.png"
+            alt="CIEI UNA Puno"
+            className="h-14 mx-auto mb-4 object-contain"
           />
-          <h2 className="text-2xl font-black text-white tracking-tight">Restablecer Contraseña</h2>
-          <p className="text-xs text-slate-400 mt-2 font-medium">Ingrese sus nuevas credenciales de acceso</p>
+          <h2 className="text-xl font-semibold text-zinc-900">Restablecer Contraseña</h2>
+          <p className="text-sm text-zinc-500 mt-1">Ingrese sus nuevas credenciales de acceso</p>
         </div>
 
         {/* Alertas */}
         {mensaje.texto && (
-          <div className={`mb-6 p-4 rounded-xl border font-bold text-xs flex items-start gap-2.5 animate-fade-in ${
-            mensaje.tipo === 'exito' 
-              ? 'bg-emerald-950/55 text-emerald-300 border-emerald-500/20' 
-              : 'bg-rose-950/55 text-rose-350 border-rose-500/20'
+          <div className={`mb-6 p-3 rounded-lg border text-sm font-medium flex gap-2 items-start ${
+            mensaje.tipo === 'exito'
+              ? 'bg-green-50 border-green-200 text-green-700'
+              : 'bg-red-50 border-red-200 text-red-700'
           }`}>
-            <span className="text-sm shrink-0 mt-0.5">
-              {mensaje.tipo === 'exito' ? '✅' : '⚠️'}
+            <span className="shrink-0 mt-0.5">
+              {mensaje.tipo === 'exito' ? (
+                <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" viewBox="0 0 20 20" fill="currentColor">
+                  <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
+                </svg>
+              ) : (
+                <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" viewBox="0 0 20 20" fill="currentColor">
+                  <path fillRule="evenodd" d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z" clipRule="evenodd" />
+                </svg>
+              )}
             </span>
             <div className="leading-relaxed">{mensaje.texto}</div>
           </div>
@@ -105,56 +108,59 @@ export default function ResetPassword() {
 
         <form onSubmit={handleSubmit} className="space-y-5">
           {/* Campo: Nueva Contraseña */}
-          <div className="space-y-2">
-            <label className="block text-[10px] font-black text-slate-400 uppercase tracking-widest">
+          <div>
+            <label className="text-xs font-medium text-zinc-500 mb-1.5 block">
               Nueva Contraseña
             </label>
-            <input 
+            <input
               type="password"
               required
               disabled={!token || cargando}
               placeholder="Mínimo 8 caracteres (letras y números)"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              className="w-full px-4 py-3 border border-slate-700/60 rounded-xl text-white bg-slate-900/50 focus:bg-slate-900 focus:ring-2 focus:ring-[#D4AF37]/10 focus:border-[#B5944B] outline-none transition-all duration-200 font-bold placeholder:font-medium placeholder:text-slate-500 text-xs shadow-inner"
+              className="w-full px-3 py-2.5 border border-zinc-200 rounded-lg text-sm bg-white text-zinc-900 outline-none focus:border-zinc-400 focus:ring-2 focus:ring-zinc-900/8 transition-all placeholder:text-zinc-400 disabled:bg-zinc-50 disabled:text-zinc-400 disabled:cursor-not-allowed"
             />
           </div>
 
           {/* Campo: Confirmar Contraseña */}
-          <div className="space-y-2">
-            <label className="block text-[10px] font-black text-slate-400 uppercase tracking-widest">
+          <div>
+            <label className="text-xs font-medium text-zinc-500 mb-1.5 block">
               Confirmar Nueva Contraseña
             </label>
-            <input 
+            <input
               type="password"
               required
               disabled={!token || cargando}
               placeholder="Repita la nueva contraseña"
               value={confirmarPassword}
               onChange={(e) => setConfirmarPassword(e.target.value)}
-              className="w-full px-4 py-3 border border-slate-700/60 rounded-xl text-white bg-slate-900/50 focus:bg-slate-900 focus:ring-2 focus:ring-[#D4AF37]/10 focus:border-[#B5944B] outline-none transition-all duration-200 font-bold placeholder:font-medium placeholder:text-slate-500 text-xs shadow-inner"
+              className="w-full px-3 py-2.5 border border-zinc-200 rounded-lg text-sm bg-white text-zinc-900 outline-none focus:border-zinc-400 focus:ring-2 focus:ring-zinc-900/8 transition-all placeholder:text-zinc-400 disabled:bg-zinc-50 disabled:text-zinc-400 disabled:cursor-not-allowed"
             />
           </div>
 
-          <button 
+          <button
             type="submit"
             disabled={!token || cargando}
-            className={`w-full py-4 rounded-xl font-black text-xs uppercase tracking-widest text-white shadow-lg transition-all duration-300 flex items-center justify-center gap-2 ${
+            className={`w-full py-2.5 rounded-lg text-sm font-medium transition-colors flex items-center justify-center gap-2 ${
               !token || cargando
-                ? 'bg-slate-800 text-slate-500 cursor-not-allowed border border-slate-700/40 shadow-none'
-                : 'bg-red-600 hover:bg-red-700 hover:-translate-y-0.5 active:translate-y-0 shadow-red-600/30'
+                ? 'bg-zinc-200 text-zinc-400 cursor-not-allowed'
+                : 'bg-zinc-900 hover:bg-zinc-800 text-white'
             }`}
           >
             {cargando ? 'Restableciendo...' : 'Guardar Nueva Contraseña'}
           </button>
         </form>
 
-        <div className="mt-6 pt-5 border-t border-slate-800/80 text-center">
-          <Link 
-            to="/login" 
-            className="text-xs font-bold text-slate-400 hover:text-white transition-colors flex items-center justify-center gap-1.5"
+        <div className="mt-5 pt-4 border-t border-zinc-100 text-center">
+          <Link
+            to="/login"
+            className="text-sm text-zinc-500 hover:text-zinc-800 transition-colors flex items-center justify-center gap-1"
           >
-            <span>← Regresar al Inicio de Sesión</span>
+            <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" viewBox="0 0 20 20" fill="currentColor">
+              <path fillRule="evenodd" d="M9.707 16.707a1 1 0 01-1.414 0l-6-6a1 1 0 010-1.414l6-6a1 1 0 011.414 1.414L5.414 9H17a1 1 0 110 2H5.414l4.293 4.293a1 1 0 010 1.414z" clipRule="evenodd" />
+            </svg>
+            <span>Regresar al Inicio de Sesión</span>
           </Link>
         </div>
 

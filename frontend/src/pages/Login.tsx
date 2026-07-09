@@ -3,13 +3,13 @@ import axios from 'axios';
 import { useNavigate, Link } from 'react-router-dom';
 
 const MailIcon = () => (
-  <svg className="w-5 h-5 text-slate-400 group-focus-within:text-[#B5944B] transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+  <svg className="w-5 h-5 text-zinc-400 group-focus-within:text-zinc-600 transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24">
     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M16 12a4 4 0 10-8 0 4 4 0 008 0zm0 0v1.5a2.5 2.5 0 005 0V12a9 9 0 10-9 9m4.5-1.206a8.959 8.959 0 01-4.5 1.206" />
   </svg>
 );
 
 const LockIcon = () => (
-  <svg className="w-5 h-5 text-slate-400 group-focus-within:text-[#B5944B] transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+  <svg className="w-5 h-5 text-zinc-400 group-focus-within:text-zinc-600 transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24">
     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
   </svg>
 );
@@ -86,126 +86,130 @@ export default function Login() {
   };
 
   return (
-    <div className="min-h-screen bg-slate-50/20 flex font-sans overflow-x-hidden">
-      
-      {/* SECCIÓN IZQUIERDA: Estética Institucional KODIAK */}
-      <div className="hidden lg:flex w-1/2 bg-[#0B132B] p-12 flex-col justify-center relative overflow-hidden">
-        
-        {/* Fondo simulando la red de nodos */}
-        <div className="absolute inset-0 opacity-20 pointer-events-none" 
-             style={{ 
-               backgroundImage: 'radial-gradient(circle at 2px 2px, rgba(255,255,255,0.4) 1px, transparent 0)', 
-               backgroundSize: '40px 40px' 
-             }}>
+    <div className="min-h-screen flex font-sans overflow-x-hidden">
+
+      {/* SECCIÓN IZQUIERDA: Estética Institucional */}
+      <div className="hidden lg:flex w-1/2 bg-gradient-to-br from-zinc-50 to-zinc-100 p-12 flex-col justify-center relative overflow-hidden">
+
+        {/* Logo superior */}
+        <div className="absolute top-10 left-10">
+          <img
+            src="/logo.png"
+            alt="Comité Institucional de Ética CIEI"
+            className="h-12 object-contain opacity-80"
+          />
         </div>
-        
-        {/* Líneas decorativas estilo red (decoración CSS) */}
-        <div className="absolute inset-0 opacity-10">
-            <svg className="w-full h-full" xmlns="http://www.w3.org/2000/svg">
-                <line x1="0" y1="20%" x2="100%" y2="80%" stroke="white" strokeWidth="1"/>
-                <line x1="100%" y1="20%" x2="0" y2="80%" stroke="white" strokeWidth="1"/>
-                <line x1="50%" y1="0" x2="50%" y2="100%" stroke="white" strokeWidth="1"/>
-            </svg>
-        </div>
- 
+
         <div className="z-10 max-w-xl mx-auto w-full">
-          {/* Badge: Plataforma Activa */}
-          <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full border border-slate-700 bg-slate-800/60 backdrop-blur-sm mb-8 shadow-lg">
-            <div className="w-2 h-2 rounded-full bg-[#D4AF37] animate-pulse shadow-[0_0_8px_#D4AF37]"></div>
-            <span className="text-[11px] font-black tracking-widest text-[#D4AF37] uppercase">Plataforma Activa</span>
-          </div>
- 
           {/* Título Principal */}
-          <h1 className="text-[3.5rem] font-black text-white leading-[1.1] tracking-tight mb-8">
-            Comité de Ética en <br/>
-            <span className="text-[#D4AF37]">Investigación</span> <br/>
-            Científica
+          <h1 className="text-4xl font-semibold text-zinc-900 leading-tight tracking-tight mb-4">
+            Comité Institucional de Ética en Investigación
           </h1>
- 
-          <div className="bg-[#121E3A]/80 border border-slate-700/50 backdrop-blur-md p-6 rounded-2xl shadow-2xl">
-            <p className="text-lg !text-slate-200 font-medium leading-relaxed">
-              Sistematizamos y agilizamos la evaluación de protocolos de investigación para proteger la vida, los derechos y la dignidad en estudios con humanos y animales.
-            </p>
-          </div>
+
+          <p className="text-base text-zinc-500 leading-relaxed mb-10">
+            Sistematizamos y agilizamos la evaluación de protocolos de investigación para proteger la vida, los derechos y la dignidad en estudios con humanos y animales.
+          </p>
+
+          {/* Feature bullets */}
+          <ul className="space-y-4">
+            <li className="flex items-start gap-3">
+              <svg className="w-4 h-4 text-zinc-400 mt-0.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M5 13l4 4L19 7" />
+              </svg>
+              <span className="text-sm text-zinc-500">Gestión centralizada de expedientes y protocolos</span>
+            </li>
+            <li className="flex items-start gap-3">
+              <svg className="w-4 h-4 text-zinc-400 mt-0.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M5 13l4 4L19 7" />
+              </svg>
+              <span className="text-sm text-zinc-500">Seguimiento en tiempo real del estado de evaluación</span>
+            </li>
+            <li className="flex items-start gap-3">
+              <svg className="w-4 h-4 text-zinc-400 mt-0.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M5 13l4 4L19 7" />
+              </svg>
+              <span className="text-sm text-zinc-500">Comunicación directa entre investigadores y revisores</span>
+            </li>
+          </ul>
         </div>
       </div>
- 
+
       {/* SECCIÓN DERECHA: Formulario de Login */}
-      <div className="w-full lg:w-1/2 flex flex-col p-5 sm:p-8 md:p-12 lg:p-16 bg-white relative overflow-y-auto shadow-2xl">
-        
+      <div className="w-full lg:w-1/2 flex flex-col p-5 sm:p-8 md:p-12 lg:p-16 bg-white relative overflow-y-auto">
+
         {/* LOGO CLIKEABLE (Lleva a la página principal) */}
         <div className="w-full max-w-md mx-auto mb-6 sm:mb-8">
           <Link to="/" className="inline-block transition-transform hover:scale-105 active:scale-95">
-            <img 
-              src="/logo.png" 
-              alt="Comité Institucional de Ética CIEI" 
+            <img
+              src="/logo.png"
+              alt="Comité Institucional de Ética CIEI"
               className="h-14 md:h-16 object-contain"
             />
           </Link>
         </div>
- 
+
         <div className="w-full max-w-md mx-auto flex-1 flex flex-col justify-center">
-          
+
           <div className="mb-8">
-            <h2 className="text-2xl sm:text-3xl font-black text-[#0B132B] tracking-tight">Iniciar Sesión</h2>
-            <p className="text-xs font-semibold text-slate-500 mt-1.5 sm:mt-2">Ingrese sus credenciales para acceder a la gestión de sus expedientes.</p>
+            <h2 className="text-2xl font-semibold text-zinc-900 tracking-tight">Iniciar Sesión</h2>
+            <p className="text-xs font-medium text-zinc-500 mt-1.5 sm:mt-2">Ingrese sus credenciales para acceder a la gestión de sus expedientes.</p>
           </div>
- 
+
           {error && (
-            <div className="bg-rose-500/10 border-l-4 border-rose-500 text-rose-800 p-4 rounded-xl mb-6 flex gap-3 items-start text-xs font-bold shadow-sm backdrop-blur-sm">
-              <svg className="w-5 h-5 text-rose-600 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
+            <div className="bg-red-50 border border-red-200 text-red-700 text-sm font-medium p-3 rounded-lg mb-6 flex gap-2 items-start">
+              <svg className="w-5 h-5 text-red-500 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
               <span className="leading-relaxed">{error}</span>
             </div>
           )}
- 
+
           <form onSubmit={handleLogin} className="space-y-5">
-            
+
             {/* Campo: Correo */}
             <div className="relative group">
-              <label className="text-[10px] font-black text-slate-450 uppercase tracking-widest mb-2 block group-focus-within:text-[#B5944B] transition-colors duration-200">
+              <label className="text-xs font-medium text-zinc-500 mb-1.5 block">
                 Correo Electrónico
               </label>
               <div className="relative flex items-center">
-                <div className="absolute left-4 z-10 text-slate-400 group-focus-within:text-[#B5944B] transition-colors duration-200">
+                <div className="absolute left-3 z-10">
                   <MailIcon />
                 </div>
                 <input
                   type="email"
                   required
-                  className="w-full pl-12 pr-4 py-3.5 border border-slate-200 rounded-xl text-slate-900 bg-slate-50/50 focus:bg-white focus:ring-2 focus:ring-[#D4AF37]/10 focus:border-[#B5944B] outline-none transition-all duration-200 font-bold placeholder:font-medium placeholder:text-slate-400 text-xs shadow-sm"
+                  className="w-full pl-10 pr-4 py-2.5 border border-zinc-200 rounded-lg text-zinc-900 bg-white focus:border-zinc-400 focus:ring-2 focus:ring-zinc-900/8 outline-none transition-all text-sm placeholder:text-zinc-400"
                   placeholder="ejemplo@unap.edu.pe"
                   value={correo}
                   onChange={(e) => setCorreo(e.target.value)}
                 />
               </div>
             </div>
- 
-            {/* Campo: Contraseña */}
+
+            {/* Campo: Contrasena */}
             <div className="relative group">
-              <div className="flex justify-between items-center mb-2">
-                <label className="text-[10px] font-black text-slate-450 uppercase tracking-widest group-focus-within:text-[#B5944B] transition-colors duration-200">
+              <div className="flex justify-between items-center mb-1.5">
+                <label className="text-xs font-medium text-zinc-500">
                   Contraseña
                 </label>
-                <button 
-                  type="button" 
+                <button
+                  type="button"
                   onClick={() => {
                     setForgotPasswordModal(true);
                     setForgotMessage({ tipo: '', texto: '', debugLink: '' });
                     setForgotEmail('');
                   }}
-                  className="text-[10px] font-bold text-slate-400 hover:text-[#B5944B] transition-colors underline decoration-slate-200 hover:decoration-[#B5944B] cursor-pointer"
+                  className="text-xs text-zinc-400 hover:text-zinc-700 transition-colors cursor-pointer"
                 >
                   ¿Olvidó su clave?
                 </button>
               </div>
               <div className="relative flex items-center">
-                <div className="absolute left-4 z-10 text-slate-400 group-focus-within:text-[#B5944B] transition-colors duration-200">
+                <div className="absolute left-3 z-10">
                   <LockIcon />
                 </div>
                 <input
                   type={verPassword ? "text" : "password"}
                   required
-                  className="w-full pl-12 pr-12 py-3.5 border border-slate-200 rounded-xl text-slate-900 bg-slate-50/50 focus:bg-white focus:ring-2 focus:ring-[#D4AF37]/10 focus:border-[#B5944B] outline-none transition-all duration-200 font-bold placeholder:font-medium placeholder:text-slate-400 text-xs shadow-sm"
+                  className="w-full pl-10 pr-12 py-2.5 border border-zinc-200 rounded-lg text-zinc-900 bg-white focus:border-zinc-400 focus:ring-2 focus:ring-zinc-900/8 outline-none transition-all text-sm placeholder:text-zinc-400"
                   placeholder="••••••••••••"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
@@ -213,7 +217,7 @@ export default function Login() {
                 <button
                   type="button"
                   onClick={() => setVerPassword(!verPassword)}
-                  className="absolute right-4 text-slate-400 hover:text-[#B5944B] transition-colors p-1 cursor-pointer flex items-center justify-center"
+                  className="absolute right-3 text-zinc-400 hover:text-zinc-600 transition-colors p-1 cursor-pointer flex items-center justify-center"
                   title={verPassword ? "Ocultar contraseña" : "Mostrar contraseña"}
                 >
                   {verPassword ? (
@@ -224,45 +228,45 @@ export default function Login() {
                 </button>
               </div>
             </div>
- 
+
             {/* BOTONES */}
             <div className="pt-4 space-y-3">
               <button
                 type="submit"
-                className="w-full bg-[#0B132B] hover:bg-[#121E3A] text-white font-extrabold py-4 px-6 rounded-xl transition-all duration-300 shadow-[0_4px_14px_rgba(11,19,43,0.15)] hover:shadow-[0_6px_20px_rgba(11,19,43,0.25)] hover:-translate-y-0.5 flex items-center justify-center gap-2 transform active:scale-[0.98] text-xs uppercase tracking-widest cursor-pointer border border-[#1E293B] group"
+                className="w-full bg-zinc-900 hover:bg-zinc-800 text-white font-medium py-2.5 px-4 rounded-lg transition-colors flex items-center justify-center gap-2 text-sm cursor-pointer"
               >
                 <span>Iniciar Sesión</span>
-                <svg className="w-4 h-4 text-[#D4AF37] group-hover:translate-x-1 transition-transform duration-200" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
+                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
               </button>
- 
+
               <button
                 type="button"
                 onClick={() => navigate('/registro')}
-                className="w-full bg-slate-50 hover:bg-slate-100 text-[#0B132B] font-extrabold py-4 px-6 rounded-xl transition-all duration-300 shadow-sm border border-slate-200/85 hover:border-slate-300 flex items-center justify-center gap-2 transform active:scale-[0.98] text-xs uppercase tracking-widest cursor-pointer"
+                className="w-full border border-zinc-200 hover:bg-zinc-50 text-zinc-700 font-medium py-2.5 px-4 rounded-lg transition-colors text-sm cursor-pointer"
               >
                 Registrarse
               </button>
             </div>
           </form>
- 
+
         </div>
       </div>
 
       {/* MODAL DE RECUPERACIÓN DE CONTRASEÑA */}
       {forgotPasswordModal && (
         <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-          <div className="bg-white rounded-3xl shadow-2xl border border-slate-200 max-w-md w-full overflow-hidden animate-fade-in">
-            
+          <div className="bg-white rounded-xl shadow-lg border border-zinc-200 max-w-md w-full overflow-hidden animate-fade-in">
+
             {/* Header del Modal */}
-            <div className="bg-gradient-to-r from-[#0B132B] to-[#1C2541] text-white px-6 py-4 flex justify-between items-center">
+            <div className="border-b border-zinc-100 px-6 py-4 flex justify-between items-center">
               <div className="flex items-center gap-2">
                 <span className="text-lg">🔑</span>
-                <h3 className="font-extrabold text-sm tracking-tight">Recuperar Contraseña</h3>
+                <h3 className="font-semibold text-zinc-900 text-base">Recuperar Contraseña</h3>
               </div>
-              <button 
+              <button
                 type="button"
                 onClick={() => setForgotPasswordModal(false)}
-                className="text-slate-400 hover:text-white hover:bg-white/10 w-8 h-8 rounded-full flex items-center justify-center transition-colors cursor-pointer text-sm font-bold"
+                className="border border-zinc-200 text-zinc-500 hover:bg-zinc-50 hover:text-zinc-700 w-8 h-8 rounded-lg flex items-center justify-center transition-colors cursor-pointer text-sm font-medium"
               >
                 ✕
               </button>
@@ -270,25 +274,25 @@ export default function Login() {
 
             {/* Cuerpo del Modal */}
             <form onSubmit={handleForgotPasswordSubmit} className="p-6 space-y-4">
-              <p className="text-[11px] text-slate-500 font-semibold leading-relaxed">
+              <p className="text-xs text-zinc-500 font-medium leading-relaxed">
                 Ingrese su correo electrónico institucional. Le enviaremos un enlace de recuperación para acceder de nuevo.
               </p>
 
               {/* Alerta del Mensaje */}
               {forgotMessage.texto && (
-                <div className={`p-4.5 rounded-xl border font-bold text-[10px] flex items-start gap-2.5 ${
-                  forgotMessage.tipo === 'exito' 
-                    ? 'bg-emerald-50 text-emerald-700 border-emerald-250' 
-                    : 'bg-rose-50 text-rose-700 border-rose-250'
+                <div className={`p-3 rounded-lg border text-sm font-medium flex items-start gap-2.5 ${
+                  forgotMessage.tipo === 'exito'
+                    ? 'bg-green-50 text-green-700 border-green-200'
+                    : 'bg-red-50 text-red-700 border-red-200'
                 }`}>
-                  <span className="text-xs shrink-0 mt-0.5">
+                  <span className="text-sm shrink-0 mt-0.5">
                     {forgotMessage.tipo === 'exito' ? '✅' : '⚠️'}
                   </span>
                   <div className="leading-relaxed flex-grow">
                     {forgotMessage.texto}
-                    
+
                     {forgotMessage.debugLink && (
-                      <div className="mt-3 p-3 bg-slate-900 text-slate-200 rounded-lg border border-slate-750 flex flex-col gap-2 font-mono text-[9px] break-all select-all">
+                      <div className="mt-3 p-3 bg-zinc-900 text-zinc-200 rounded-lg border border-zinc-700 flex flex-col gap-2 font-mono text-[9px] break-all select-all">
                         <strong className="text-yellow-400 font-sans tracking-wide">Enlace de Desarrollo:</strong>
                         <span>{forgotMessage.debugLink}</span>
                       </div>
@@ -298,39 +302,39 @@ export default function Login() {
               )}
 
               {/* Input de Correo */}
-              <div className="space-y-1">
-                <label className="block text-[9px] font-black text-slate-400 uppercase tracking-widest">
+              <div className="space-y-1.5">
+                <label className="text-xs font-medium text-zinc-500 mb-1.5 block">
                   Correo Electrónico Institucional
                 </label>
-                <input 
+                <input
                   type="email"
                   required
                   disabled={forgotCargando}
                   placeholder="usuario@unap.edu.pe"
                   value={forgotEmail}
                   onChange={(e) => setForgotEmail(e.target.value)}
-                  className="w-full px-4 py-3 border border-slate-250 rounded-xl text-slate-800 bg-slate-50 focus:bg-white focus:ring-2 focus:ring-[#D4AF37]/10 focus:border-[#B5944B] outline-none transition-all duration-200 font-bold placeholder:font-medium placeholder:text-slate-400 text-xs shadow-sm"
+                  className="w-full px-3 py-2.5 border border-zinc-200 rounded-lg text-zinc-900 bg-white focus:border-zinc-400 focus:ring-2 focus:ring-zinc-900/8 outline-none transition-all text-sm placeholder:text-zinc-400 disabled:bg-zinc-50 disabled:text-zinc-400 disabled:cursor-not-allowed"
                 />
               </div>
 
-              {/* Botón de Enviar */}
-              <button 
+              {/* Boton de Enviar */}
+              <button
                 type="submit"
                 disabled={forgotCargando}
-                className={`w-full py-3.5 rounded-xl font-black text-xs uppercase tracking-widest text-white shadow-lg transition-all duration-300 flex items-center justify-center gap-2 ${
+                className={`w-full py-2.5 rounded-lg font-medium text-sm text-white transition-colors flex items-center justify-center gap-2 cursor-pointer ${
                   forgotCargando
-                    ? 'bg-slate-300 shadow-none cursor-not-allowed text-slate-500'
-                    : 'bg-red-600 hover:bg-red-700 shadow-red-600/30'
+                    ? 'bg-zinc-300 cursor-not-allowed text-zinc-500'
+                    : 'bg-zinc-900 hover:bg-zinc-800'
                 }`}
               >
                 {forgotCargando ? 'Enviando...' : 'Enviar Enlace'}
               </button>
 
-              {/* Botón de Cancelar */}
-              <button 
+              {/* Boton de Cancelar */}
+              <button
                 type="button"
                 onClick={() => setForgotPasswordModal(false)}
-                className="w-full bg-slate-50 hover:bg-slate-100 text-[#0B132B] font-extrabold py-3 rounded-xl border border-slate-200 transition-all text-[10px] uppercase tracking-wider cursor-pointer text-center"
+                className="w-full border border-zinc-200 hover:bg-zinc-50 text-zinc-600 font-medium py-2.5 rounded-lg transition-colors text-sm cursor-pointer text-center"
               >
                 Cerrar Ventana
               </button>
