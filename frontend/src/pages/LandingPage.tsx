@@ -5,83 +5,12 @@ import axios from 'axios';
 // Variable de entorno dinámica para despliegue
 const API_URL = import.meta.env.VITE_API_URL || (import.meta.env.DEV ? 'http://localhost:3000' : window.location.origin);
 
-const CRONOGRAMA_DATA = [
-  {
-    mes: 'MARZO',
-    fechas: [
-      { limite: '21/03/2025', programada: '26/03/2025' }
-    ]
-  },
-  {
-    mes: 'ABRIL',
-    fechas: [
-      { limite: '04/04/2025', programada: '09/04/2025' },
-      { limite: '18/04/2025', programada: '23/04/2025' }
-    ]
-  },
-  {
-    mes: 'MAYO',
-    fechas: [
-      { limite: '02/05/2025', programada: '07/05/2025' },
-      { limite: '16/05/2025', programada: '21/05/2025' },
-      { limite: '29/05/2025', programada: '04/06/2025' }
-    ]
-  },
-  {
-    mes: 'JUNIO',
-    fechas: [
-      { limite: '12/06/2025', programada: '18/06/2025' }
-    ]
-  },
-  {
-    mes: 'JULIO',
-    fechas: [
-      { limite: '03/07/2025', programada: '09/07/2025' },
-      { limite: '17/07/2025', programada: '23/07/2025' },
-      { limite: '31/07/2025', programada: '06/08/2025' }
-    ]
-  },
-  {
-    mes: 'AGOSTO',
-    fechas: [
-      { limite: '14/08/2025', programada: '20/08/2025' }
-    ]
-  },
-  {
-    mes: 'SETIEMBRE',
-    fechas: [
-      { limite: '28/08/2025', programada: '03/09/2025' },
-      { limite: '11/09/2025', programada: '17/09/2025' }
-    ]
-  },
-  {
-    mes: 'OCTUBRE',
-    fechas: [
-      { limite: '02/10/2025', programada: '08/10/2025' },
-      { limite: '16/10/2025', programada: '22/10/2025' },
-      { limite: '30/10/2025', programada: '05/11/2025' }
-    ]
-  },
-  {
-    mes: 'NOVIEMBRE',
-    fechas: [
-      { limite: '13/11/2025', programada: '19/11/2025' },
-      { limite: '27/11/2025', programada: '03/12/2025' }
-    ]
-  },
-  {
-    mes: 'DICIEMBRE',
-    fechas: [
-      { limite: '11/12/2025', programada: '17/12/2025' }
-    ]
-  }
-];
-
 export default function LandingPage() {
   // --- ESTADOS DINÁMICOS DEL PORTAL ---
   const [videoUrl, setVideoUrl] = useState("https://vriunap.pe/vriadds/etica/img/videoetica.mp4");
   const [avisos, setAvisos] = useState<any[]>([]);
   const [formatos, setFormatos] = useState<any[]>([]);
+  const [cronogramaList, setCronogramaList] = useState<any[]>([]);
   const [categoriaFormatoActiva, setCategoriaFormatoActiva] = useState<'humanos' | 'animales'>('humanos');
   
   // Estado para la ventana de "Ver todos los avisos"
@@ -111,8 +40,32 @@ export default function LandingPage() {
       }
     };
 
+    const cargarCronograma = async () => {
+      try {
+        const res = await axios.get(`${API_URL}/api/portal/cronograma`);
+        setCronogramaList(res.data);
+      } catch (error) {
+        console.error("Error cargando cronograma");
+      }
+    };
+
     cargarContenidoPortal();
     cargarFormatos();
+    cargarCronograma();
+  }, []);
+
+  // Agrupamos el cronograma plano por mes para la tabla con rowSpan
+  const cronogramaAgrupado = cronogramaList.reduce((acc: any[], item: any) => {
+    const mesExistente = acc.find(x => x.mes.toUpperCase() === item.mes.toUpperCase());
+    if (mesExistente) {
+      mesExistente.fechas.push({ limite: item.limite, programada: item.programada });
+    } else {
+      acc.push({
+        mes: item.mes.toUpperCase(),
+        fechas: [{ limite: item.limite, programada: item.programada }]
+      });
+    }
+    return acc;
   }, []);
 
   // Solo mostramos los 4 más recientes en la vista principal
@@ -304,40 +257,48 @@ export default function LandingPage() {
                         </tr>
                       </thead>
                       <tbody>
-                        {CRONOGRAMA_DATA.flatMap((mesData, mesIdx) => 
-                          mesData.fechas.map((fecha, fechaIdx) => {
-                            // Alternar fondo para legibilidad
-                            const isEvenMes = mesIdx % 2 === 0;
-                            return (
-                              <tr 
-                                key={`${mesIdx}-${fechaIdx}`} 
-                                className={`border-b border-zinc-100 hover:bg-zinc-50 transition-colors ${
-                                  isEvenMes ? 'bg-zinc-50/30' : 'bg-white'
-                                }`}
-                              >
-                                {fechaIdx === 0 && (
-                                  <td 
-                                    rowSpan={mesData.fechas.length} 
-                                    className="px-3 sm:px-6 py-3 sm:py-5 font-semibold text-zinc-700 border-r border-zinc-200 align-middle text-center uppercase tracking-wide bg-zinc-50/60 text-xs sm:text-sm"
-                                  >
-                                    {mesData.mes}
+                        {cronogramaAgrupado.length === 0 ? (
+                          <tr>
+                            <td colSpan={3} className="px-6 py-8 text-center text-zinc-500 font-medium text-xs sm:text-sm">
+                              No hay fechas programadas en el cronograma actual.
+                            </td>
+                          </tr>
+                        ) : (
+                          cronogramaAgrupado.flatMap((mesData, mesIdx) => 
+                            mesData.fechas.map((fecha: any, fechaIdx: number) => {
+                              // Alternar fondo para legibilidad
+                              const isEvenMes = mesIdx % 2 === 0;
+                              return (
+                                <tr 
+                                  key={`${mesIdx}-${fechaIdx}`} 
+                                  className={`border-b border-zinc-100 hover:bg-zinc-50 transition-colors ${
+                                    isEvenMes ? 'bg-zinc-50/30' : 'bg-white'
+                                  }`}
+                                >
+                                  {fechaIdx === 0 && (
+                                    <td 
+                                      rowSpan={mesData.fechas.length} 
+                                      className="px-3 sm:px-6 py-3 sm:py-5 font-semibold text-zinc-700 border-r border-zinc-200 align-middle text-center uppercase tracking-wide bg-zinc-50/60 text-xs sm:text-sm"
+                                    >
+                                      {mesData.mes}
+                                    </td>
+                                  )}
+                                  <td className="px-3 sm:px-6 py-3 sm:py-5 text-zinc-600 font-medium border-r border-zinc-100 text-center">
+                                    <span className="inline-flex items-center gap-1 sm:gap-1.5 px-2.5 py-1 rounded-full bg-red-50 text-red-600 text-[10px] sm:text-xs font-medium border border-red-100">
+                                      <svg className="w-3.5 h-3.5 text-red-600 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                                      {fecha.limite}
+                                    </span>
                                   </td>
-                                )}
-                                <td className="px-3 sm:px-6 py-3 sm:py-5 text-zinc-600 font-medium border-r border-zinc-100 text-center">
-                                  <span className="inline-flex items-center gap-1 sm:gap-1.5 px-2.5 py-1 rounded-full bg-red-50 text-red-600 text-[10px] sm:text-xs font-medium border border-red-100">
-                                    <svg className="w-3.5 h-3.5 text-red-600 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-                                    {fecha.limite}
-                                  </span>
-                                </td>
-                                <td className="px-3 sm:px-6 py-3 sm:py-5 text-zinc-600 font-medium text-center">
-                                  <span className="inline-flex items-center gap-1 sm:gap-1.5 px-2.5 py-1 rounded-full bg-blue-50 text-blue-600 text-[10px] sm:text-xs font-medium border border-blue-100">
-                                    <svg className="w-3.5 h-3.5 text-blue-600 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
-                                    {fecha.programada}
-                                  </span>
-                                </td>
-                              </tr>
-                            );
-                          })
+                                  <td className="px-3 sm:px-6 py-3 sm:py-5 text-zinc-600 font-medium text-center">
+                                    <span className="inline-flex items-center gap-1 sm:gap-1.5 px-2.5 py-1 rounded-full bg-blue-50 text-blue-600 text-[10px] sm:text-xs font-medium border border-blue-100">
+                                      <svg className="w-3.5 h-3.5 text-blue-600 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+                                      {fecha.programada}
+                                    </span>
+                                  </td>
+                                </tr>
+                              );
+                            })
+                          )
                         )}
                       </tbody>
                     </table>
@@ -359,192 +320,76 @@ export default function LandingPage() {
               </p>
             </div>
 
-            {/* VISTA DE DIAGRAMA DE FLUJO PREMIUM (Desktop) */}
-            <div className="hidden lg:block relative max-w-5xl mx-auto py-8">
-              
-              {/* Línea conectora central vertical detrás de los pasos */}
-              <div className="absolute left-1/2 top-4 bottom-20 w-0.5 bg-zinc-300 -translate-x-1/2 pointer-events-none"></div>
+            {/* FLUJO DE TRÁMITE – Diagrama de flujo visual y limpio */}
+            <div className="max-w-3xl mx-auto flex flex-col items-center">
 
-              <div className="flex flex-col items-center gap-12 relative">
-                
-                {/* INICIO */}
-                <div className="relative z-10 bg-zinc-900 border border-zinc-800 text-white font-medium px-10 py-3.5 rounded-full shadow-lg tracking-widest uppercase text-sm hover:scale-105 transition-transform duration-300">
-                  Inicio
-                </div>
-
-                {/* PASO 1 */}
-                <div className="relative z-10 bg-white border border-zinc-200 p-6 rounded-xl shadow-sm text-center max-w-md w-full hover:border-zinc-400 hover:shadow-sm transition-all duration-300">
-                  <div className="absolute -top-3 left-6 bg-zinc-900 text-white text-[9px] font-medium uppercase px-2.5 py-0.5 rounded-full tracking-wider">Paso 1</div>
-                  <p className="font-medium text-zinc-800 text-sm leading-relaxed">
-                    Descargar y completar los formatos de acuerdo al tipo de investigación.
-                  </p>
-                </div>
-
-                {/* PASO 2 */}
-                <div className="relative z-10 bg-white border border-zinc-200 p-6 rounded-xl shadow-sm text-center max-w-md w-full hover:border-zinc-400 hover:shadow-sm transition-all duration-300">
-                  <div className="absolute -top-3 left-6 bg-zinc-900 text-white text-[9px] font-medium uppercase px-2.5 py-0.5 rounded-full tracking-wider">Paso 2</div>
-                  <p className="font-medium text-zinc-800 text-sm leading-relaxed mb-3">
-                    Presentar solicitud simple del investigador para evaluación del CIEI, adjuntando los formatos al correo:
-                  </p>
-                  <a href="mailto:ciei@unap.edu.pe" className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-zinc-900 text-white text-xs font-medium font-mono border border-zinc-800 hover:bg-zinc-800 transition-colors">
-                    ciei@unap.edu.pe
-                  </a>
-                </div>
-
-                {/* EVALUACIÓN - DIAMANTE CENTRAL */}
-                <div className="relative my-4 flex items-center justify-center w-full z-10">
-                  
-                  {/* El Diamante */}
-                  <div className="w-56 h-56 bg-zinc-900 border-2 border-zinc-700 text-white flex items-center justify-center p-6 text-center shadow-xl rotate-45 rounded-3xl group hover:scale-[1.02] transition-transform duration-300">
-                    <div className="-rotate-45">
-                      <span className="text-zinc-400 text-[10px] font-medium uppercase tracking-widest block mb-2">Evaluación</span>
-                      <p className="font-semibold text-sm leading-tight text-white px-2">¿El proyecto se encuentra apto?</p>
-                    </div>
-                  </div>
-
-                  {/* CAMINO NO (Izquierda) */}
-                  <div className="absolute right-[calc(50%+9rem)] top-1/2 -translate-y-1/2 flex flex-col items-center">
-                    
-                    {/* Línea horizontal hacia la izquierda */}
-                    <div className="absolute left-[100%] top-12 w-20 h-0.5 bg-red-400 flex items-center justify-center">
-                      <span className="bg-red-50 text-red-600 text-[10px] font-medium px-2 py-0.5 rounded-full border border-red-200 -translate-y-3 block">NO</span>
-                    </div>
-
-                    {/* Líneas de retorno visual */}
-                    <div className="absolute right-[22rem] top-12 bottom-[-16rem] w-0.5 bg-red-300 border-dashed pointer-events-none"></div>
-                    <div className="absolute right-[22rem] top-12 w-12 h-0.5 bg-red-300 border-dashed pointer-events-none"></div>
-                    <div className="absolute right-[12rem] top-[-8rem] w-[10rem] h-0.5 bg-red-300 border-dashed pointer-events-none"></div>
-
-                    <div className="space-y-10 relative">
-                      {/* Caja Observed */}
-                      <div className="relative bg-white border border-red-200 p-5 rounded-xl shadow-sm text-center w-60 hover:border-red-300 transition-colors">
-                        <span className="absolute -top-3 left-4 bg-red-50 text-red-700 text-[9px] font-medium px-2 py-0.5 rounded-full border border-red-200">Revisión</span>
-                        <p className="font-medium text-zinc-800 text-xs leading-relaxed">
-                          CIEI emite carta con observaciones.
-                        </p>
-                      </div>
-
-                      {/* Flecha Abajo */}
-                      <div className="flex justify-center">
-                        <svg className="w-5 h-5 text-red-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M19 14l-7 7m0 0l-7-7m7 7V3" />
-                        </svg>
-                      </div>
-
-                      {/* Caja Absolver */}
-                      <div className="relative bg-white border border-red-200 p-5 rounded-xl shadow-sm text-center w-60 hover:border-red-300 transition-colors">
-                        <span className="absolute -top-3 left-4 bg-red-50 text-red-700 text-[9px] font-medium px-2 py-0.5 rounded-full border border-red-200">Acción</span>
-                        <p className="font-medium text-zinc-800 text-xs leading-relaxed">
-                          El Investigador absuelve las observaciones.
-                        </p>
-                        <div className="absolute left-0 top-1/2 -translate-x-6 w-6 h-0.5 bg-red-300 border-dashed"></div>
-                      </div>
-                    </div>
-                  </div>
-
-                  {/* CAMINO SÍ (Derecha) */}
-                  <div className="absolute left-[calc(50%+9rem)] top-1/2 -translate-y-1/2 flex flex-col items-center">
-                    
-                    {/* Línea horizontal hacia la derecha */}
-                    <div className="absolute right-[100%] top-12 w-20 h-0.5 bg-green-500 flex items-center justify-center">
-                      <span className="bg-green-50 text-green-700 text-[10px] font-medium px-2 py-0.5 rounded-full border border-green-200 -translate-y-3 block">SÍ</span>
-                    </div>
-
-                    <div className="space-y-10">
-                      {/* Caja Aprobado */}
-                      <div className="relative bg-white border border-green-200 p-5 rounded-xl shadow-sm text-center w-60 hover:border-green-300 transition-colors">
-                        <span className="absolute -top-3 left-4 bg-green-50 text-green-700 text-[9px] font-medium px-2 py-0.5 rounded-full border border-green-200">Aprobación</span>
-                        <p className="font-medium text-zinc-800 text-xs leading-relaxed">
-                          Se aprueba el proyecto.
-                        </p>
-                      </div>
-
-                      {/* Flecha Abajo */}
-                      <div className="flex justify-center">
-                        <svg className="w-5 h-5 text-green-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M19 14l-7 7m0 0l-7-7m7 7V3" />
-                        </svg>
-                      </div>
-
-                      {/* Caja Constancia Documento */}
-                      <div className="relative bg-white border border-green-200 p-5 rounded-t-xl rounded-b-2xl shadow-sm text-center w-60 hover:border-green-300 transition-all border-b-4 border-b-green-500">
-                        <span className="absolute -top-3 left-4 bg-green-50 text-green-700 text-[9px] font-medium px-2 py-0.5 rounded-full border border-green-200">Constancia</span>
-                        <p className="font-medium text-zinc-800 text-xs leading-relaxed">
-                          Emisión de constancia de aprobación.
-                        </p>
-                        <div className="absolute -bottom-1 left-0 right-0 h-1.5 bg-gradient-to-r from-green-500 via-emerald-400 to-green-600 rounded-b-full"></div>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-
-                {/* Flecha de Cierre desde la Aprobación al Fin */}
-                <div className="absolute right-[calc(50%-18.5rem)] bottom-[4.5rem] w-0.5 h-16 bg-green-500"></div>
-                <div className="absolute right-[calc(50%-18.5rem)] bottom-[4.5rem] w-[18.5rem] h-0.5 bg-green-500"></div>
-
-                {/* FIN */}
-                <div className="relative z-10 bg-zinc-900 border border-zinc-800 text-white font-medium px-10 py-3.5 rounded-full shadow-lg tracking-widest uppercase text-sm hover:scale-105 transition-transform duration-300">
-                  Fin
-                </div>
+              {/* Paso 1 */}
+              <div className="w-full max-w-md bg-white border border-zinc-200 rounded-xl p-4 hover:border-zinc-300 transition-colors text-center relative shadow-sm">
+                <span className="bg-zinc-100 text-zinc-600 text-[10px] font-semibold px-2 py-0.5 rounded-full uppercase tracking-wider mb-1.5 inline-block">Paso 1</span>
+                <h4 className="font-semibold text-zinc-900 text-sm">Descargar y completar formatos</h4>
+                <p className="text-xs text-zinc-500 mt-1 max-w-sm mx-auto">Elija los formatos oficiales de investigación (humanos o animales) de la sección inferior.</p>
               </div>
-            </div>
 
-            {/* VISTA DE LISTA DE FLUJO RESPONSIVE (Mobile) */}
-            <div className="lg:hidden space-y-8 max-w-md mx-auto">
-              
-              <div className="relative pl-8 border-l-2 border-zinc-200 space-y-8">
+              {/* Conector */}
+              <div className="w-0.5 h-8 bg-zinc-200"></div>
+
+              {/* Paso 2 */}
+              <div className="w-full max-w-md bg-white border border-zinc-200 rounded-xl p-4 hover:border-zinc-300 transition-colors text-center relative shadow-sm">
+                <span className="bg-zinc-100 text-zinc-600 text-[10px] font-semibold px-2 py-0.5 rounded-full uppercase tracking-wider mb-1.5 inline-block">Paso 2</span>
+                <h4 className="font-semibold text-zinc-900 text-sm">Presentar solicitud al CIEI</h4>
+                <p className="text-xs text-zinc-500 mt-1 max-w-sm mx-auto mb-2">Adjunte los archivos correspondientes y envíelos al correo:</p>
+                <a href="mailto:ciei@unap.edu.pe" className="inline-flex items-center gap-1.5 bg-zinc-50 hover:bg-zinc-100 border border-zinc-200 text-zinc-800 text-xs font-mono font-medium px-3 py-1 rounded-lg transition-colors">
+                  ciei@unap.edu.pe
+                </a>
+              </div>
+
+              {/* Conector */}
+              <div className="w-0.5 h-8 bg-zinc-200"></div>
+
+              {/* Decisión (Evaluación) */}
+              <div className="w-full max-w-md bg-zinc-900 text-white rounded-xl p-5 text-center relative shadow-md border border-zinc-800">
+                <span className="bg-white/10 text-zinc-300 text-[10px] font-semibold px-2 py-0.5 rounded-full uppercase tracking-wider mb-1.5 inline-block">Evaluación del Comité</span>
+                <h4 className="font-semibold text-sm">¿El proyecto se encuentra apto?</h4>
+                <p className="text-xs text-zinc-400 mt-1 max-w-xs mx-auto">Se analizan los aspectos metodológicos, bioéticos y legales.</p>
+              </div>
+
+              {/* Bifurcación Visual */}
+              <div className="w-full max-w-xl relative h-6 my-1">
+                {/* Línea horizontal de división */}
+                <div className="absolute top-0 left-1/4 right-1/4 h-0.5 bg-zinc-200"></div>
+                {/* Conectores hacia las columnas */}
+                <div className="absolute top-0 left-1/4 w-0.5 h-6 bg-zinc-200"></div>
+                <div className="absolute top-0 right-1/4 w-0.5 h-6 bg-zinc-200"></div>
+              </div>
+
+              {/* Resultados */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 w-full max-w-2xl">
                 
-                {/* Paso 1 */}
-                <div className="relative">
-                  <div className="absolute -left-11 top-0 w-6 h-6 rounded-full bg-zinc-900 border-2 border-zinc-700 flex items-center justify-center text-[10px] text-white font-medium">1</div>
-                  <div className="bg-white p-5 rounded-xl border border-zinc-200 shadow-sm">
-                    <h4 className="font-medium text-zinc-900 text-sm mb-1">Descargar Formatos</h4>
-                    <p className="text-xs text-zinc-500 leading-relaxed">Descargar y completar los formatos de acuerdo al tipo de investigación.</p>
-                  </div>
-                </div>
-
-                {/* Paso 2 */}
-                <div className="relative">
-                  <div className="absolute -left-11 top-0 w-6 h-6 rounded-full bg-zinc-900 border-2 border-zinc-700 flex items-center justify-center text-[10px] text-white font-medium">2</div>
-                  <div className="bg-white p-5 rounded-xl border border-zinc-200 shadow-sm">
-                    <h4 className="font-medium text-zinc-900 text-sm mb-2">Presentar Solicitud</h4>
-                    <p className="text-xs text-zinc-500 leading-relaxed mb-3">
-                      Presentar solicitud simple del investigador para evaluación del CIEI, adjuntando los formatos a:
+                {/* Camino NO - Observado */}
+                <div className="flex flex-col items-center">
+                  <span className="bg-amber-50 text-amber-600 border border-amber-100 text-[10px] font-semibold px-2.5 py-0.5 rounded-full mb-3 uppercase tracking-wider">NO APTO (Observado)</span>
+                  <div className="w-full bg-white border border-amber-200 rounded-xl p-4 shadow-sm text-center space-y-2">
+                    <p className="text-xs text-zinc-600 leading-relaxed">
+                      El CIEI emite una carta de observaciones. El investigador absuelve y reenvía para nueva evaluación.
                     </p>
-                    <a href="mailto:ciei@unap.edu.pe" className="inline-block bg-zinc-900 text-white text-[10px] font-medium font-mono px-3 py-1 rounded-lg border border-zinc-800">
-                      ciei@unap.edu.pe
-                    </a>
+                    <div className="inline-flex items-center gap-1 text-[10px] text-amber-600 font-semibold uppercase tracking-wider bg-amber-50/50 border border-amber-100 px-2 py-0.5 rounded">
+                      <svg className="w-3 h-3 animate-spin" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M4 4v5h.582m15.356 2A8.001 8.001 0 1121.21 8H17"/></svg>
+                      <span>Reevaluación</span>
+                    </div>
                   </div>
                 </div>
 
-                {/* Paso 3 (Decision) */}
-                <div className="relative">
-                  <div className="absolute -left-11 top-0 w-6 h-6 rounded-full bg-zinc-700 flex items-center justify-center text-[10px] text-white font-medium">?</div>
-                  <div className="bg-zinc-900 text-white p-5 rounded-xl border border-zinc-800 shadow-md">
-                    <h4 className="font-semibold text-white text-sm mb-1 uppercase tracking-wider">Evaluación del Proyecto</h4>
-                    <p className="text-xs text-zinc-400 leading-relaxed">¿El proyecto se encuentra apto para aprobación?</p>
-                  </div>
-                </div>
-
-                {/* Path No */}
-                <div className="relative border-l-2 border-red-200 pl-6 ml-1 space-y-4">
-                  <div className="absolute -left-1.5 top-0 w-3 h-3 rounded-full bg-red-400"></div>
-                  <span className="text-[10px] font-medium text-red-600 bg-red-50 px-2 py-0.5 rounded-full border border-red-100 uppercase">Si es Observado (No)</span>
-                  
-                  <div className="bg-white p-4 rounded-xl border border-red-100 shadow-sm space-y-2">
-                    <p className="text-xs font-medium text-zinc-800">1. CIEI emite carta con observaciones.</p>
-                    <p className="text-xs font-medium text-zinc-800">2. El Investigador absuelve las observaciones (retorna a evaluación).</p>
-                  </div>
-                </div>
-
-                {/* Path Sí */}
-                <div className="relative border-l-2 border-green-200 pl-6 ml-1 space-y-4">
-                  <div className="absolute -left-1.5 top-0 w-3 h-3 rounded-full bg-green-500"></div>
-                  <span className="text-[10px] font-medium text-green-700 bg-green-50 px-2 py-0.5 rounded-full border border-green-100 uppercase">Si es Favorable (Sí)</span>
-                  
-                  <div className="bg-white p-4 rounded-xl border border-green-100 shadow-sm space-y-2">
-                    <p className="text-xs font-medium text-zinc-800">1. Se aprueba el proyecto.</p>
-                    <p className="text-xs font-medium text-zinc-800">2. Emisión de constancia de aprobación.</p>
+                {/* Camino SI - Aprobado */}
+                <div className="flex flex-col items-center">
+                  <span className="bg-green-50 text-green-600 border border-green-100 text-[10px] font-semibold px-2.5 py-0.5 rounded-full mb-3 uppercase tracking-wider">SÍ APTO (Aprobado)</span>
+                  <div className="w-full bg-white border border-green-200 rounded-xl p-4 shadow-sm text-center space-y-2">
+                    <p className="text-xs text-zinc-600 leading-relaxed">
+                      El Comité aprueba el protocolo de investigación y genera de manera oficial la constancia de aprobación.
+                    </p>
+                    <div className="inline-flex items-center gap-1 text-[10px] text-green-600 font-semibold uppercase tracking-wider bg-green-50/50 border border-green-100 px-2 py-0.5 rounded">
+                      <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                      <span>Fin del Trámite</span>
+                    </div>
                   </div>
                 </div>
 

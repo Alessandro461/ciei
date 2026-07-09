@@ -193,6 +193,51 @@ async function runAllMigrations() {
       ADD COLUMN IF NOT EXISTS token_recuperacion_expiracion TIMESTAMP;
     `);
 
+    // 16. Cronograma de Evaluación
+    console.log('Creating table cronograma...');
+    await client.query(`
+      CREATE TABLE IF NOT EXISTS public.cronograma (
+          id SERIAL PRIMARY KEY,
+          mes VARCHAR(50) NOT NULL,
+          limite VARCHAR(15) NOT NULL,
+          programada VARCHAR(15) NOT NULL,
+          created_at TIMESTAMP WITHOUT TIME ZONE DEFAULT CURRENT_TIMESTAMP
+      );
+    `);
+
+    const cronogramaCount = await client.query('SELECT COUNT(*) FROM public.cronograma');
+    if (parseInt(cronogramaCount.rows[0].count) === 0) {
+      console.log('Seeding table cronograma with initial 2025 dates...');
+      const defaultDates = [
+        { mes: 'MARZO', limite: '21/03/2025', programada: '26/03/2025' },
+        { mes: 'ABRIL', limite: '04/04/2025', programada: '09/04/2025' },
+        { mes: 'ABRIL', limite: '18/04/2025', programada: '23/04/2025' },
+        { mes: 'MAYO', limite: '02/05/2025', programada: '07/05/2025' },
+        { mes: 'MAYO', limite: '16/05/2025', programada: '21/05/2025' },
+        { mes: 'MAYO', limite: '29/05/2025', programada: '04/06/2025' },
+        { mes: 'JUNIO', limite: '12/06/2025', programada: '18/06/2025' },
+        { mes: 'JULIO', limite: '03/07/2025', programada: '09/07/2025' },
+        { mes: 'JULIO', limite: '17/07/2025', programada: '23/07/2025' },
+        { mes: 'JULIO', limite: '31/07/2025', programada: '06/08/2025' },
+        { mes: 'AGOSTO', limite: '14/08/2025', programada: '20/08/2025' },
+        { mes: 'SETIEMBRE', limite: '28/08/2025', programada: '03/09/2025' },
+        { mes: 'SETIEMBRE', limite: '11/09/2025', programada: '17/09/2025' },
+        { mes: 'OCTUBRE', limite: '02/10/2025', programada: '08/10/2025' },
+        { mes: 'OCTUBRE', limite: '16/10/2025', programada: '22/10/2025' },
+        { mes: 'OCTUBRE', limite: '30/10/2025', programada: '05/11/2025' },
+        { mes: 'NOVIEMBRE', limite: '13/11/2025', programada: '19/11/2025' },
+        { mes: 'NOVIEMBRE', limite: '27/11/2025', programada: '03/12/2025' },
+        { mes: 'DICIEMBRE', limite: '11/12/2025', programada: '17/12/2025' }
+      ];
+      for (const d of defaultDates) {
+        await client.query(
+          'INSERT INTO public.cronograma (mes, limite, programada) VALUES ($1, $2, $3)',
+          [d.mes, d.limite, d.programada]
+        );
+      }
+      console.log('✅ Cronograma sembrado correctamente.');
+    }
+
     console.log('🎉 ¡Todas las migraciones se ejecutaron con éxito!');
   } catch (error) {
     console.error('❌ Error ejecutando las migraciones agrupadas:', error);

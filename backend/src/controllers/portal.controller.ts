@@ -168,3 +168,56 @@ export const descargarFormatoPublico = async (req: Request, res: Response): Prom
         res.status(500).json({ error: 'Error al descargar.' });
     }
 };
+
+// ==========================================
+// 4. GESTIÓN DEL CRONOGRAMA DE EVALUACIÓN
+// ==========================================
+
+// Obtener todas las fechas del cronograma
+export const getCronograma = async (req: Request, res: Response): Promise<void> => {
+    try {
+        const result = await pool.query('SELECT * FROM public.cronograma ORDER BY id ASC');
+        res.json(result.rows);
+    } catch (error) {
+        console.error('[PORTAL] Error al obtener cronograma:', error);
+        res.status(500).json({ error: 'Error al obtener el cronograma' });
+    }
+};
+
+// Re-crear / Guardar todo el cronograma desde cero (Array de fechas)
+export const guardarCronograma = async (req: Request, res: Response): Promise<void> => {
+    const client = await pool.connect();
+    try {
+        const { fechas } = req.body; // Espera un array: [{ mes, limite, programada }]
+
+        if (!Array.isArray(fechas)) {
+            res.status(400).json({ error: 'El cuerpo de la petición debe contener un array "fechas".' });
+            return;
+        }
+
+        await client.query('BEGIN');
+        
+        // Limpiamos todo el cronograma previo
+        await client.query('DELETE FROM public.cronograma');
+
+        // Insertamos las nuevas fechas
+        for (const f of fechas) {
+            if (!f.mes || !f.limite || !f.programada) {
+                throw new Error('Formato de fecha inválido. Debe tener mes, limite y programada.');
+            }
+            await client.query(
+                'INSERT INTO public.cronograma (mes, limite, programada) VALUES ($1, $2, $3)',
+                [f.mes.toUpperCase(), f.limite, f.programada]
+            );
+        }
+
+        await client.query('COMMIT');
+        res.json({ message: 'Cronograma actualizado exitosamente desde cero.' });
+    } catch (error: any) {
+        await client.query('ROLLBACK');
+        console.error('[PORTAL] Error al guardar cronograma:', error);
+        res.status(500).json({ error: error.message || 'Error al guardar el cronograma' });
+    } finally {
+        client.release();
+    }
+};
