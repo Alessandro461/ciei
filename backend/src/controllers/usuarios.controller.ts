@@ -3,13 +3,13 @@ import { pool } from '../db';
 import bcrypt from 'bcrypt';
 import { AuthRequest } from '../middlewares/authMiddleware';
 
-// CU-12: Obtener todos los usuarios (Solo Admin)
+// CU-12: Obtener todos los usuarios (Admin y Presidente)
 export const obtenerUsuarios = async (req: AuthRequest, res: Response): Promise<void> => {
     try {
         // VERIFICACIÓN ROBUSTA: Consultamos el rol real a la Base de Datos
         const usuarioReq = await pool.query('SELECT rol FROM usuarios WHERE id = $1', [req.usuario.id]);
         
-        if (usuarioReq.rowCount === 0 || usuarioReq.rows[0].rol !== 'admin') {
+        if (usuarioReq.rowCount === 0 || !['admin', 'presidente'].includes(usuarioReq.rows[0].rol)) {
             res.status(403).json({ error: 'Acceso denegado. Área exclusiva de administración.' });
             return;
         }
@@ -27,13 +27,13 @@ export const obtenerUsuarios = async (req: AuthRequest, res: Response): Promise<
     }
 };
 
-// CU-13: Crear un nuevo usuario desde el panel (Solo Admin)
+// CU-13: Crear un nuevo usuario desde el panel (Admin y Presidente)
 export const crearUsuarioAdmin = async (req: AuthRequest, res: Response): Promise<void> => {
     try {
         // VERIFICACIÓN ROBUSTA
         const usuarioReq = await pool.query('SELECT rol FROM usuarios WHERE id = $1', [req.usuario.id]);
         
-        if (usuarioReq.rowCount === 0 || usuarioReq.rows[0].rol !== 'admin') {
+        if (usuarioReq.rowCount === 0 || !['admin', 'presidente'].includes(usuarioReq.rows[0].rol)) {
             res.status(403).json({ error: 'Acceso denegado.' });
             return;
         }
@@ -74,13 +74,13 @@ export const crearUsuarioAdmin = async (req: AuthRequest, res: Response): Promis
     }
 };
 
-// CU-14: Cambiar el rol de un usuario (Solo Admin)
+// CU-14: Cambiar el rol de un usuario (Admin y Presidente)
 export const cambiarRol = async (req: AuthRequest, res: Response): Promise<void> => {
     try {
         // VERIFICACIÓN ROBUSTA: Consultamos el rol real a la Base de Datos
         const usuarioReq = await pool.query('SELECT rol FROM usuarios WHERE id = $1', [req.usuario.id]);
         
-        if (usuarioReq.rowCount === 0 || usuarioReq.rows[0].rol !== 'admin') {
+        if (usuarioReq.rowCount === 0 || !['admin', 'presidente'].includes(usuarioReq.rows[0].rol)) {
             res.status(403).json({ error: 'Acceso denegado. Área exclusiva de administración.' });
             return;
         }
