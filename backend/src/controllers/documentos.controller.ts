@@ -4,6 +4,7 @@ import { pool } from '../db';
 import path from 'path';
 import fs from 'fs';
 import { enviarCorreo } from '../utils/mailer';
+import { subirArchivoASupabase } from '../utils/supabaseStorage';
 
 export const subirDocumento = async (req: AuthRequest, res: Response): Promise<void> => {
     try {
@@ -126,7 +127,16 @@ export const subirDocumento = async (req: AuthRequest, res: Response): Promise<v
         const maxVer = versionRes.rows[0].max_ver || 0;
         const nuevaVersion = maxVer + 1;
 
-        // 3. Insertar el documento con la versión y clave de ranura
+        // 3. Subir el archivo a Supabase Storage (Almacenamiento persistente en la nube)
+        const supabaseUrl = await subirArchivoASupabase(
+            archivo.path,
+            `${Date.now()}-${path.basename(archivo.originalname)}`,
+            archivo.mimetype || 'application/pdf',
+            'anexos'
+        );
+        const rutaFinal = supabaseUrl || archivo.path;
+
+        // 4. Insertar el documento con la versión y clave de ranura
         const query = `
             INSERT INTO documentos (
                 solicitud_id, 
@@ -145,7 +155,7 @@ export const subirDocumento = async (req: AuthRequest, res: Response): Promise<v
         const values = [
             solicitudId,
             archivo.originalname,
-            archivo.path,
+            rutaFinal,
             tipoAnexo,
             nuevaVersion,
             anexoClave,
@@ -256,6 +266,11 @@ export const descargarDocumento = async (req: AuthRequest, res: Response): Promi
                 }
             }
         }
+        if (documento.ruta_archivo.startsWith('http://') || documento.ruta_archivo.startsWith('https://')) {
+            res.redirect(documento.ruta_archivo);
+            return;
+        }
+
         const rutaAbsoluta = path.resolve(documento.ruta_archivo);
 
         if (!fs.existsSync(rutaAbsoluta)) {
@@ -280,6 +295,12 @@ export const descargarDocumentoSeguimiento = async (req: AuthRequest, res: Respo
             return;
         }
         const fileRow = result.rows[0];
+
+        if (fileRow.ruta_archivo && (fileRow.ruta_archivo.startsWith('http://') || fileRow.ruta_archivo.startsWith('https://'))) {
+            res.redirect(fileRow.ruta_archivo);
+            return;
+        }
+
         const rutaAbsoluta = path.resolve(fileRow.ruta_archivo);
         if (!fs.existsSync(rutaAbsoluta)) {
             res.status(404).json({ error: 'El archivo físico no se encuentra en el servidor.' });
